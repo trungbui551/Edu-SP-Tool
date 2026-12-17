@@ -6,9 +6,15 @@ viewBox 24x24, stroke-width 1.8, stroke-linecap round, stroke-linejoin round.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import QByteArray, QRectF, Qt
 from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
+
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+LOGO_MARK_PATH = ASSETS_DIR / "logo_mark.png"
+LOGO_FULL_PATH = ASSETS_DIR / "logo_full.png"
 
 _PATHS: dict[str, str] = {
     "pen": '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
@@ -64,3 +70,27 @@ def svg_icon(name: str, color: str = "#E6EAFF", size: int = 16) -> QIcon:
     painter.end()
     pixmap.setDevicePixelRatio(scale)
     return QIcon(pixmap)
+
+
+def brand_logo_pixmap(size: int = 28) -> QPixmap:
+    """Trả về QPixmap sắc nét (HiDPI 2x) của logo Edu-SP-Tool đã tách nền."""
+    if LOGO_MARK_PATH.is_file():
+        src = QPixmap(str(LOGO_MARK_PATH))
+        if not src.isNull():
+            scale = 2
+            scaled = src.scaled(
+                size * scale,
+                size * scale,
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+            scaled.setDevicePixelRatio(scale)
+            return scaled
+    return svg_icon("brand_mark", "#8A97FF", size).pixmap(size, size)
+
+
+def brand_app_icon() -> QIcon:
+    """Icon ứng dụng Edu-SP-Tool cho thanh Taskbar và tiêu đề cửa sổ."""
+    if LOGO_MARK_PATH.is_file():
+        return QIcon(str(LOGO_MARK_PATH))
+    return svg_icon("brand_mark", "#3E4BF5", 32)

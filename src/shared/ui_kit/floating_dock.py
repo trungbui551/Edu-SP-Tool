@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from src.shared.ui_kit.icons import _PATHS, svg_icon
+from src.shared.ui_kit.icons import _PATHS, brand_logo_pixmap, svg_icon
 
 
 class FloatingDockBar(QWidget):
@@ -26,7 +26,7 @@ class FloatingDockBar(QWidget):
 
     def __init__(
         self,
-        title: str = "AnnotaAI",
+        title: str = "Edu-SP-Tool",
         show_close: bool = True,
         orientation: str = "horizontal",  # "horizontal" | "vertical"
         parent: Optional[QWidget] = None,
@@ -62,11 +62,16 @@ class FloatingDockBar(QWidget):
             self.bar_layout.setContentsMargins(10, 6, 8, 6)
             self.bar_layout.setSpacing(5)
 
-        # Logo hoa 8 cánh + tên gọn (ở chế độ dọc chỉ hiện logo gọn sát mép màn hình)
+        # Logo Edu-SP-Tool đặt trên nền tròn trắng sáng để màu logo nổi bật sắc nét trên Dock tối
+        logo_size = 26 if self._is_vertical else 20
+        badge_size = 34 if self._is_vertical else 26
         logo_lbl = QLabel()
-        logo_lbl.setPixmap(svg_icon("brand_mark", "#8A97FF", 19).pixmap(19, 19))
+        logo_lbl.setPixmap(brand_logo_pixmap(logo_size))
+        logo_lbl.setFixedSize(badge_size, badge_size)
         logo_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        logo_lbl.setStyleSheet("border: none; background: transparent;")
+        logo_lbl.setStyleSheet(
+            f"background-color: #FFFFFF; border: 1px solid #C5CEE8; border-radius: {badge_size // 2}px; padding: 2px;"
+        )
         logo_lbl.setCursor(Qt.CursorShape.OpenHandCursor)
         logo_lbl.setToolTip(f"{title} (kéo để di chuyển)")
         self.bar_layout.addWidget(logo_lbl, alignment=Qt.AlignmentFlag.AlignCenter)

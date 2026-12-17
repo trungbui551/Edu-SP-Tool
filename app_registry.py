@@ -80,7 +80,7 @@ class AnnotaAppShell:
         self.event_bus.toast_requested.connect(self.toast.show_message)
 
         # Thanh công cụ dọc neo sát mép phải màn hình, không che tiêu đề slide hay Zoom/Meet
-        self.dock = FloatingDockBar(title="AnnotaAI", show_close=True, orientation="vertical")
+        self.dock = FloatingDockBar(title="Edu-SP-Tool", show_close=True, orientation="vertical")
         self.dock.close_requested.connect(self.shutdown)
         self.hotkeys = GlobalHotkeyManager()
 
@@ -122,7 +122,7 @@ class AnnotaAppShell:
             )
         self.event_bus.toast_requested.emit(
             "info",
-            "AnnotaAI đã neo mép phải (Ctrl+Shift+A Hỏi AI, Ctrl+Shift+G Đồ thị).",
+            "Edu-SP-Tool đã neo mép phải (Ctrl+Shift+A Hỏi AI, Ctrl+Shift+G Đồ thị).",
         )
 
     def shutdown(self) -> None:

@@ -8,7 +8,7 @@ import sys
 from PySide6.QtWidgets import QApplication
 
 from app_registry import AnnotaAppShell
-from src.shared.ui_kit import apply_app_theme
+from src.shared.ui_kit import apply_app_theme, brand_app_icon
 
 
 def main() -> None:
@@ -18,7 +18,8 @@ def main() -> None:
             os.environ["QT_QPA_PLATFORM"] = "xcb"
 
     app = QApplication(sys.argv)
-    app.setApplicationName("AnnotaAI")
+    app.setApplicationName("Edu-SP-Tool")
+    app.setWindowIcon(brand_app_icon())
     apply_app_theme(app)
 
     shell = AnnotaAppShell(app)

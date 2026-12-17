@@ -31,7 +31,14 @@ from src.features.f2_ai_assistant.ui_prototype import (
 from src.features.f3_session_summary.ui_prototype import SessionSummaryWindow, SettingsWindow
 from src.shared.ai_client import MultiProviderAIClient
 from src.shared.contracts import AppContext, EventBus, SessionItem
-from src.shared.ui_kit import FloatingDockBar, RegionSnipOverlay, apply_app_theme, svg_icon
+from src.shared.ui_kit import (
+    FloatingDockBar,
+    RegionSnipOverlay,
+    apply_app_theme,
+    brand_app_icon,
+    brand_logo_pixmap,
+    svg_icon,
+)
 
 
 def _as_embedded_widget(win: QWidget) -> QWidget:
@@ -75,7 +82,8 @@ class PrototypeShowcaseWindow(QMainWindow):
 
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("AnnotaAI Prototype (Blue & White)")
+        self.setWindowTitle("Edu-SP-Tool Prototype (Blue & White)")
+        self.setWindowIcon(brand_app_icon())
         self.resize(1380, 860)
         self.setStyleSheet("QMainWindow { background-color: #EDF1FA; }")
 
@@ -119,12 +127,17 @@ class PrototypeShowcaseWindow(QMainWindow):
         bh_lay.setSpacing(6)
 
         brand_row = QHBoxLayout()
+        brand_row.setSpacing(10)
         brand_logo = QLabel()
-        brand_logo.setPixmap(svg_icon("brand_mark", "#8E9BFF", 22).pixmap(22, 22))
-        brand_logo.setStyleSheet("border: none; background: transparent;")
-        brand = QLabel("ANNOTA AI")
+        brand_logo.setPixmap(brand_logo_pixmap(28))
+        brand_logo.setFixedSize(36, 36)
+        brand_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        brand_logo.setStyleSheet(
+            "background-color: #FFFFFF; border: 1px solid #C5CEE8; border-radius: 10px; padding: 2px;"
+        )
+        brand = QLabel("Edu-SP-Tool")
         brand.setStyleSheet(
-            "font-size: 15px; font-weight: 800; color: #FFFFFF; letter-spacing: 1.4px; border: none; background: transparent;"
+            "font-size: 16px; font-weight: 800; color: #FFFFFF; letter-spacing: 0.4px; border: none; background: transparent;"
         )
         brand_row.addWidget(brand_logo)
         brand_row.addWidget(brand)
@@ -253,7 +266,7 @@ class PrototypeShowcaseWindow(QMainWindow):
         lbl_rail = QLabel("Thanh dọc neo mép màn hình")
         lbl_rail.setObjectName("MutedLabel")
 
-        side_rail = FloatingDockBar(title="AnnotaAI", show_close=True, orientation="vertical")
+        side_rail = FloatingDockBar(title="Edu-SP-Tool", show_close=True, orientation="vertical")
         side_rail.add_action_button("f1", "Vẽ chú thích", "pen", "Bật lớp phủ vẽ", checkable=True, shortcut="Ctrl+Shift+D")
         side_rail.add_separator()
         side_rail.add_action_button("f2a", "Hỏi AI", "scan", "Giải thích vùng chọn", shortcut="Ctrl+Shift+A")
