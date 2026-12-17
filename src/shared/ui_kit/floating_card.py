@@ -72,10 +72,10 @@ class FloatingCardWindow(QWidget):
         header_layout.addStretch()
 
         self.pin_btn = QPushButton("")
-        self.pin_btn.setProperty("variant", "ghost")
+        self.pin_btn.setProperty("variant", "header_ghost")
         self.pin_btn.setCheckable(True)
         self.pin_btn.setChecked(True)
-        self.pin_btn.setIcon(svg_icon("pin", "#8A97FF", 14))
+        self.pin_btn.setIcon(svg_icon("pin", "#98A4FF", 14))
         self.pin_btn.setIconSize(QSize(14, 14))
         self.pin_btn.setFixedSize(26, 26)
         self.pin_btn.setToolTip("Giữ cửa sổ luôn nổi trên cùng")
@@ -83,8 +83,8 @@ class FloatingCardWindow(QWidget):
         header_layout.addWidget(self.pin_btn)
 
         self.close_btn = QPushButton("")
-        self.close_btn.setProperty("variant", "ghost")
-        self.close_btn.setIcon(svg_icon("close", "#CFD6FF", 14))
+        self.close_btn.setProperty("variant", "header_ghost")
+        self.close_btn.setIcon(svg_icon("close", "#FFFFFF", 14))
         self.close_btn.setIconSize(QSize(14, 14))
         self.close_btn.setFixedSize(26, 26)
         self.close_btn.setToolTip("Đóng cửa sổ")
@@ -113,7 +113,7 @@ class FloatingCardWindow(QWidget):
 
     def _toggle_pin(self) -> None:
         self._pinned = self.pin_btn.isChecked()
-        color = "#8A97FF" if self._pinned else "#8B95C9"
+        color = "#98A4FF" if self._pinned else "#8B95C9"
         self.pin_btn.setIcon(svg_icon("pin", color, 14))
         was_visible = self.isVisible()
         self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, self._pinned)

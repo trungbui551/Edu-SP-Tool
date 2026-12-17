@@ -1,37 +1,38 @@
-"""Design Tokens theo mẫu Canva Blue & White Modern Glass (Midnight Navy + Periwinkle)."""
+"""Design Tokens — Blue & White High-Contrast (Nền trắng, mảng sáng tối rõ ràng)."""
 
-# Nền xanh đêm & độ sâu kính mờ
-BG_MIDNIGHT = "#020232"
-BG_MIDNIGHT_GLOW = "#13197A"
-BG_CARD_TOP = "#0B0F54"
-BG_CARD_BOTTOM = "#1B2276"
-BG_INSET = "#060838"
+# Mảng sáng (nền, thẻ, hốc nhập liệu)
+BG_PAGE = "#F4F6FB"
+BG_CARD = "#FFFFFF"
+BG_INSET = "#EEF2FA"
+BORDER_CLEAR = "#C5CEE8"
+BORDER_STRONG = "#9BA8D4"
 
-# Viền sáng mảnh đặc trưng của mẫu Canva
-BORDER_GLASS = "rgba(210, 218, 255, 0.42)"
-BORDER_SUBTLE = "rgba(196, 205, 255, 0.24)"
+# Mảng tối tạo tương phản (Dock nổi, Header cửa sổ, nút xác nhận)
+NAVY_DARK = "#0B1048"
+NAVY_ELEVATED = "#18206E"
+NAVY_BORDER = "#2F3A9E"
 
-# Dải chuyển sắc nút viên thuốc (Periwinkle Gradient)
-PERIWINKLE_START = "#4A57FF"
-PERIWINKLE_END = "#7E8BFF"
-PERIWINKLE_BORDER = "#CDD5FF"
-FROSTED_WHITE = "#EDF0FF"
+# Màu nhấn Periwinkle theo mẫu Canva
+PERIWINKLE_START = "#3E4BF5"
+PERIWINKLE_END = "#6B79FF"
+PERIWINKLE_HOVER = "#2F3CE3"
 
-# Màu trạng thái & chữ
-INK_PRIMARY = "#FFFFFF"
-INK_SECONDARY = "#D7DDFF"
-INK_MUTED = "#9AA4DF"
+# Màu chữ độ tương phản cao
+INK_DARK = "#0E133D"
+INK_SECONDARY = "#364073"
+INK_MUTED = "#5D6794"
+INK_ON_DARK = "#FFFFFF"
+INK_ON_DARK_MUTED = "#C7D0FF"
 
-SIGNAL_SUCCESS = "#26A67B"
-SIGNAL_DANGER = "#E55365"
-SIGNAL_WARNING = "#E8A440"
+SIGNAL_DANGER = "#C92A42"
+SIGNAL_SUCCESS = "#147A58"
 
-# Bảng màu bút vẽ tương phản cao trên cả nền slide sáng và tối
+# Bảng màu bút vẽ tương phản cao trên nền slide trắng và tối
 DRAWING_PALETTE = [
-    ("#FF5A6E", "Đỏ san hô"),
-    ("#FFBE4F", "Vàng sáng"),
-    ("#34D399", "Xanh ngọc"),
-    ("#63A4FF", "Xanh da trời"),
-    ("#A78BFA", "Tím sáng"),
-    ("#FFFFFF", "Trắng"),
+    ("#E0314B", "Đỏ"),
+    ("#D97706", "Cam vàng"),
+    ("#16A34A", "Xanh lá"),
+    ("#2563EB", "Xanh dương"),
+    ("#7C3AED", "Tím"),
+    ("#0F172A", "Đen mực"),
 ]

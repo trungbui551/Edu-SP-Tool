@@ -75,8 +75,8 @@ class FloatingDockBar(QWidget):
 
         # Nút thu gọn / mở rộng dùng SVG
         self.collapse_btn = QPushButton("")
-        self.collapse_btn.setProperty("variant", "ghost")
-        self.collapse_btn.setIcon(svg_icon("minus", "#CFD6FF", 14))
+        self.collapse_btn.setProperty("variant", "header_ghost")
+        self.collapse_btn.setIcon(svg_icon("minus", "#E2E7FF", 14))
         self.collapse_btn.setIconSize(QSize(14, 14))
         self.collapse_btn.setFixedSize(26, 26)
         self.collapse_btn.setToolTip("Thu gọn thanh công cụ")
@@ -85,8 +85,11 @@ class FloatingDockBar(QWidget):
 
         if show_close:
             self.close_btn = QPushButton("")
-            self.close_btn.setProperty("variant", "danger")
-            self.close_btn.setIcon(svg_icon("close", "#FFB4BF", 13))
+            self.close_btn.setStyleSheet(
+                "QPushButton { background-color: rgba(229, 83, 101, 0.22); border: 1px solid rgba(255, 160, 175, 0.55); border-radius: 13px; padding: 0px; }"
+                "QPushButton:hover { background-color: #D92D47; border-color: #FFFFFF; }"
+            )
+            self.close_btn.setIcon(svg_icon("close", "#FFFFFF", 13))
             self.close_btn.setIconSize(QSize(13, 13))
             self.close_btn.setFixedSize(26, 26)
             self.close_btn.setToolTip("Đóng thanh công cụ")
@@ -140,7 +143,7 @@ class FloatingDockBar(QWidget):
         self._collapsed = not self._collapsed
         self.tools_container.setVisible(not self._collapsed)
         icon_name = "plus" if self._collapsed else "minus"
-        self.collapse_btn.setIcon(svg_icon(icon_name, "#8B95A1", 14))
+        self.collapse_btn.setIcon(svg_icon(icon_name, "#E2E7FF", 14))
         self.adjustSize()
 
     def mousePressEvent(self, event: QMouseEvent) -> None:

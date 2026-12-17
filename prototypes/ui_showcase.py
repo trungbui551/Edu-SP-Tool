@@ -1,9 +1,4 @@
-"""UI Prototype Showcase — Trình duyệt mẫu toàn bộ giao diện chuẩn Drafting Slate.
-
-Bố cục 2 cột trực quan:
-- Cột trái: Danh sách điều hướng các màn hình mẫu và nút trải nghiệm cửa sổ nổi thật.
-- Cột phải: Hiển thị sẵn các giao diện mẫu của 3 chức năng cạnh nhau để đối chiếu và bấm thử.
-"""
+"""UI Prototype Showcase — Giao diện mẫu Blue & White High-Contrast (nền trắng, sáng tối rõ ràng)."""
 
 from __future__ import annotations
 
@@ -43,15 +38,11 @@ def _as_embedded_widget(win: QWidget) -> QWidget:
 
 
 def _wrap_preview_block(title: str, module_tag: str, content_widget: QWidget) -> QFrame:
-    """Khung trưng bày kính mờ Midnight Periwinkle theo mẫu Canva."""
+    """Khung trưng bày nền trắng tinh, viền rõ, tách bạch với nền xám xanh nhạt."""
     frame = QFrame()
     frame.setObjectName("PreviewBlock")
     frame.setStyleSheet(
-        "QFrame#PreviewBlock { "
-        "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, "
-        "stop:0 rgba(10, 14, 78, 185), stop:1 rgba(54, 65, 162, 118)); "
-        "border: 1px solid rgba(208, 216, 255, 0.36); "
-        "border-radius: 18px; }"
+        "QFrame#PreviewBlock { background-color: #FFFFFF; border: 1.5px solid #C5CEE8; border-radius: 16px; }"
     )
     layout = QVBoxLayout(frame)
     layout.setContentsMargins(16, 14, 16, 16)
@@ -59,10 +50,13 @@ def _wrap_preview_block(title: str, module_tag: str, content_widget: QWidget) ->
 
     header = QHBoxLayout()
     lbl_title = QLabel(title)
-    lbl_title.setStyleSheet("font-size: 13.5px; font-weight: 700; color: #FFFFFF; background: transparent; border: none;")
+    lbl_title.setStyleSheet("font-size: 13.5px; font-weight: 700; color: #0B1048; background: transparent; border: none;")
+
     lbl_tag = QLabel(module_tag)
     lbl_tag.setStyleSheet(
-        "font-family: 'Cascadia Mono', Consolas, monospace; font-size: 11px; color: #BCC5FF; background: transparent; border: none;"
+        "font-family: 'Cascadia Mono', Consolas, monospace; font-size: 11px; font-weight: 600; "
+        "color: #3E4BF5; background-color: #EEF1FF; border: 1px solid #CFD6FF; "
+        "border-radius: 6px; padding: 2px 8px;"
     )
     header.addWidget(lbl_title)
     header.addStretch()
@@ -73,17 +67,13 @@ def _wrap_preview_block(title: str, module_tag: str, content_widget: QWidget) ->
 
 
 class PrototypeShowcaseWindow(QMainWindow):
-    """Cửa sổ trưng bày Prototype 2 cột theo triết lý Drafting Slate."""
+    """Cửa sổ trưng bày Prototype 2 cột: nền trắng sáng kết hợp mảng tối xanh đêm sắc nét."""
 
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("AnnotaAI Prototype (Midnight Periwinkle)")
+        self.setWindowTitle("AnnotaAI Prototype (Blue & White)")
         self.resize(1380, 860)
-        self.setStyleSheet(
-            "QMainWindow { "
-            "background: qradialgradient(cx:0.55, cy:0.10, radius:0.90, fx:0.55, fy:0.10, "
-            "stop:0 #141B82, stop:0.42 #050748, stop:1 #02022E); }"
-        )
+        self.setStyleSheet("QMainWindow { background-color: #EDF1FA; }")
 
         self.bus = EventBus()
         self.ai_client = MultiProviderAIClient()
@@ -93,31 +83,40 @@ class PrototypeShowcaseWindow(QMainWindow):
         self.live_f1_plugin.setup()
         self.live_snip = RegionSnipOverlay("Kéo chuột để chọn vùng chụp (nhấn Esc để hủy)")
 
+        self._nav_icons: list[str] = ["grid", "pen", "scan", "ocr", "book", "settings"]
         self._build_layout()
 
     def _build_layout(self) -> None:
         root = QWidget()
         self.setCentralWidget(root)
         main_layout = QHBoxLayout(root)
-        main_layout.setContentsMargins(12, 12, 12, 12)
-        main_layout.setSpacing(12)
+        main_layout.setContentsMargins(14, 14, 14, 14)
+        main_layout.setSpacing(14)
 
-        # ================== CỘT TRÁI: ĐIỀU HƯỚNG ==================
+        # ================== CỘT TRÁI: SIDEBAR SÁNG TỐI RÕ RÀNG ==================
         sidebar = QFrame()
-        sidebar.setFixedWidth(258)
+        sidebar.setFixedWidth(262)
         sidebar.setStyleSheet(
-            "QFrame { "
-            "background: qlineargradient(x1:0, y1:0, x2:0.8, y2:1, "
-            "stop:0 rgba(10, 14, 78, 220), stop:1 rgba(38, 46, 138, 175)); "
-            "border: 1px solid rgba(208, 216, 255, 0.38); border-radius: 18px; }"
+            "QFrame#ShowcaseSidebar { background-color: #FFFFFF; border: 1.5px solid #C5CEE8; border-radius: 16px; }"
         )
+        sidebar.setObjectName("ShowcaseSidebar")
         side_layout = QVBoxLayout(sidebar)
-        side_layout.setContentsMargins(14, 18, 14, 16)
-        side_layout.setSpacing(10)
+        side_layout.setContentsMargins(0, 0, 0, 14)
+        side_layout.setSpacing(12)
+
+        # Khối đầu Sidebar màu xanh đêm đậm tạo điểm neo thị giác rõ ràng
+        brand_header = QFrame()
+        brand_header.setStyleSheet(
+            "QFrame { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #080C3A, stop:1 #1A247A); "
+            "border-top-left-radius: 14px; border-top-right-radius: 14px; border: none; }"
+        )
+        bh_lay = QVBoxLayout(brand_header)
+        bh_lay.setContentsMargins(16, 16, 16, 14)
+        bh_lay.setSpacing(6)
 
         brand_row = QHBoxLayout()
         brand_logo = QLabel()
-        brand_logo.setPixmap(svg_icon("brand_mark", "#8A97FF", 22).pixmap(22, 22))
+        brand_logo.setPixmap(svg_icon("brand_mark", "#8E9BFF", 22).pixmap(22, 22))
         brand_logo.setStyleSheet("border: none; background: transparent;")
         brand = QLabel("ANNOTA AI")
         brand.setStyleSheet(
@@ -126,47 +125,54 @@ class PrototypeShowcaseWindow(QMainWindow):
         brand_row.addWidget(brand_logo)
         brand_row.addWidget(brand)
         brand_row.addStretch()
-        side_layout.addLayout(brand_row)
+        bh_lay.addLayout(brand_row)
 
-        desc = QLabel("Giao diện Midnight Periwinkle Glass dùng chung cho 3 gói chức năng.")
-        desc.setStyleSheet("font-size: 12px; color: #B4BEFA; border: none; background: transparent;")
+        desc = QLabel("Bộ giao diện mẫu dùng chung cho 3 gói chức năng.")
+        desc.setStyleSheet("font-size: 12px; color: #C7D0FF; border: none; background: transparent;")
         desc.setWordWrap(True)
-        side_layout.addWidget(desc)
+        bh_lay.addWidget(desc)
+        side_layout.addWidget(brand_header)
+
+        # Thân Sidebar nền trắng
+        side_body = QWidget()
+        sb_lay = QVBoxLayout(side_body)
+        sb_lay.setContentsMargins(12, 0, 12, 0)
+        sb_lay.setSpacing(10)
 
         self.nav_list = QListWidget()
         self.nav_list.setIconSize(QSize(15, 15))
-        nav_entries = [
-            ("grid", "Tất cả màn hình"),
-            ("pen", "Thanh Dock và Bảng vẽ (F1)"),
-            ("scan", "Hỏi AI theo vùng chọn (F2)"),
-            ("ocr", "Nhận diện chữ viết tay (F2)"),
-            ("book", "Phiên giảng và Xuất PDF (F3)"),
-            ("settings", "Cài đặt AI và Dự phòng (F3)"),
+        nav_labels = [
+            "Tất cả màn hình",
+            "Thanh Dock và Bảng vẽ (F1)",
+            "Hỏi AI theo vùng chọn (F2)",
+            "Nhận diện chữ viết tay (F2)",
+            "Phiên giảng và Xuất PDF (F3)",
+            "Cài đặt AI và Dự phòng (F3)",
         ]
-        for icon_name, label in nav_entries:
-            item = QListWidgetItem(svg_icon(icon_name, "#C5CDD5", 15), label)
+        for icon_name, label in zip(self._nav_icons, nav_labels):
+            item = QListWidgetItem(svg_icon(icon_name, "#1D255E", 15), label)
             self.nav_list.addItem(item)
-        self.nav_list.setCurrentRow(0)
         self.nav_list.currentRowChanged.connect(self._on_nav_changed)
-        side_layout.addWidget(self.nav_list, stretch=1)
+        sb_lay.addWidget(self.nav_list, stretch=1)
 
         live_lbl = QLabel("Thử trực tiếp trên màn hình")
-        live_lbl.setStyleSheet("font-size: 12px; font-weight: 600; color: #DCE2FF; border: none; background: transparent; margin-top: 4px;")
-        side_layout.addWidget(live_lbl)
+        live_lbl.setStyleSheet("font-size: 12px; font-weight: 700; color: #0B1048; border: none; background: transparent;")
+        sb_lay.addWidget(live_lbl)
 
         btn_live_draw = QPushButton("Mở lớp phủ vẽ thật (F1)")
         btn_live_draw.setProperty("variant", "primary")
         btn_live_draw.setIcon(svg_icon("pen", "#FFFFFF", 14))
         btn_live_draw.setIconSize(QSize(14, 14))
         btn_live_draw.clicked.connect(self.live_f1_plugin.toggle)
-        side_layout.addWidget(btn_live_draw)
+        sb_lay.addWidget(btn_live_draw)
 
         btn_live_snip = QPushButton("Thử kéo chọn vùng")
-        btn_live_snip.setIcon(svg_icon("scan", "#DCE2E8", 14))
+        btn_live_snip.setIcon(svg_icon("scan", "#141B54", 14))
         btn_live_snip.setIconSize(QSize(14, 14))
         btn_live_snip.clicked.connect(self.live_snip.start_snip)
-        side_layout.addWidget(btn_live_snip)
+        sb_lay.addWidget(btn_live_snip)
 
+        side_layout.addWidget(side_body, stretch=1)
         main_layout.addWidget(sidebar)
 
         # ================== CỘT PHẢI: KHUNG TRƯNG BÀY ==================
@@ -179,29 +185,35 @@ class PrototypeShowcaseWindow(QMainWindow):
         self.pages.addWidget(self._build_single_page("Cài đặt AI và Dự phòng", "f3_session_summary", self._make_settings_sample()))
         main_layout.addWidget(self.pages, stretch=1)
 
+        self.nav_list.setCurrentRow(0)
+
     def _on_nav_changed(self, idx: int) -> None:
         if 0 <= idx < self.pages.count():
             self.pages.setCurrentIndex(idx)
+        for row, icon_name in enumerate(self._nav_icons):
+            item = self.nav_list.item(row)
+            if item is not None:
+                color = "#FFFFFF" if row == idx else "#1D255E"
+                item.setIcon(svg_icon(icon_name, color, 15))
 
     def _make_palette_strip(self) -> QWidget:
-        """Dải bảng màu Drafting Slate để cả nhóm đối chiếu chuẩn sắc độ."""
         strip = QWidget()
         row = QHBoxLayout(strip)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(10)
 
         swatches = [
-            ("#020232", "Midnight"),
-            ("#13197A", "Glow"),
-            ("#4A57FF", "Periwinkle"),
-            ("#7E8BFF", "Lavender"),
-            ("#EDF0FF", "Frosted"),
-            ("#D2DAFF", "Glass"),
+            ("#FFFFFF", "Card"),
+            ("#EDF1FA", "Page"),
+            ("#C5CEE8", "Border"),
+            ("#0B1048", "Midnight"),
+            ("#3E4BF5", "Periwinkle"),
+            ("#6B79FF", "Lavender"),
         ]
         for hex_code, name in swatches:
             pill = QFrame()
             pill.setStyleSheet(
-                "QFrame { background: rgba(6, 9, 58, 0.85); border: 1px solid rgba(208, 216, 255, 0.36); border-radius: 14px; }"
+                "QFrame { background-color: #F4F6FC; border: 1px solid #C5CEE8; border-radius: 14px; }"
             )
             p_lay = QHBoxLayout(pill)
             p_lay.setContentsMargins(10, 5, 12, 5)
@@ -209,11 +221,12 @@ class PrototypeShowcaseWindow(QMainWindow):
 
             dot = QFrame()
             dot.setFixedSize(12, 12)
-            dot.setStyleSheet(f"background: {hex_code}; border: 1px solid rgba(255,255,255,0.65); border-radius: 6px;")
+            dot.setStyleSheet(f"background: {hex_code}; border: 1px solid #8E9AC9; border-radius: 6px;")
 
             txt = QLabel(f"{name}  {hex_code}")
             txt.setStyleSheet(
-                "font-family: 'Cascadia Mono', Consolas, monospace; font-size: 11px; color: #E2E7FF; border: none; background: transparent;"
+                "font-family: 'Cascadia Mono', Consolas, monospace; font-size: 11px; "
+                "font-weight: 600; color: #0E133D; border: none; background: transparent;"
             )
 
             p_lay.addWidget(dot)
@@ -314,12 +327,12 @@ class PrototypeShowcaseWindow(QMainWindow):
         container = QWidget()
         grid = QGridLayout(container)
         grid.setContentsMargins(2, 2, 10, 10)
-        grid.setSpacing(12)
+        grid.setSpacing(14)
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
 
         grid.addWidget(
-            _wrap_preview_block("Bảng màu Midnight Periwinkle (theo mẫu Canva)", "tokens.py", self._make_palette_strip()),
+            _wrap_preview_block("Bảng màu Blue & White High-Contrast", "tokens.py", self._make_palette_strip()),
             0, 0, 1, 2,
         )
         grid.addWidget(

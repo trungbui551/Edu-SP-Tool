@@ -76,7 +76,7 @@ class SessionSummaryWindow(FloatingCardWindow):
 
         self.delete_btn = QPushButton("Xóa")
         self.delete_btn.setProperty("variant", "danger")
-        self.delete_btn.setIcon(svg_icon("trash", "#F2A29B", 14))
+        self.delete_btn.setIcon(svg_icon("trash", "#B91C3C", 14))
         self.delete_btn.setIconSize(QSize(14, 14))
         self.delete_btn.clicked.connect(self._on_delete_selected)
 
@@ -95,7 +95,7 @@ class SessionSummaryWindow(FloatingCardWindow):
         self.body_layout.addWidget(self.summary_view, stretch=1)
 
         self.export_md_btn = QPushButton("Xuất Markdown")
-        self.export_md_btn.setIcon(svg_icon("download", "#DCE2E8", 14))
+        self.export_md_btn.setIcon(svg_icon("download", "#141B54", 14))
         self.export_md_btn.setIconSize(QSize(14, 14))
         self.export_md_btn.clicked.connect(self._on_export_md)
         self.footer_layout.addWidget(self.export_md_btn)
@@ -104,7 +104,7 @@ class SessionSummaryWindow(FloatingCardWindow):
 
         self.export_pdf_btn = QPushButton("Xuất PDF")
         self.export_pdf_btn.setProperty("variant", "success")
-        self.export_pdf_btn.setIcon(svg_icon("file", "#10155C", 14))
+        self.export_pdf_btn.setIcon(svg_icon("file", "#FFFFFF", 14))
         self.export_pdf_btn.setIconSize(QSize(14, 14))
         self.export_pdf_btn.clicked.connect(self._on_export_pdf)
         self.footer_layout.addWidget(self.export_pdf_btn)

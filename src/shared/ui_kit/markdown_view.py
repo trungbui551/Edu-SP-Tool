@@ -42,7 +42,7 @@ class MarkdownResultView(QWidget):
 
         self.copy_btn = QPushButton("Sao chép")
         self.copy_btn.setProperty("variant", "ghost")
-        self.copy_btn.setIcon(svg_icon("copy", "#C5CDD5", 14))
+        self.copy_btn.setIcon(svg_icon("copy", "#1A247A", 14))
         self.copy_btn.setIconSize(QSize(14, 14))
         self.copy_btn.clicked.connect(self._copy_text)
         self.copy_btn.setEnabled(False)
@@ -86,10 +86,10 @@ class MarkdownResultView(QWidget):
         if not self._raw_markdown:
             return
         QApplication.clipboard().setText(self._raw_markdown)
-        self.copy_btn.setIcon(svg_icon("check", "#2F9E66", 14))
+        self.copy_btn.setIcon(svg_icon("check", "#147A58", 14))
         self.copy_btn.setText("Đã chép")
         QTimer.singleShot(1400, self._restore_copy_btn)
 
     def _restore_copy_btn(self) -> None:
-        self.copy_btn.setIcon(svg_icon("copy", "#C5CDD5", 14))
+        self.copy_btn.setIcon(svg_icon("copy", "#1A247A", 14))
         self.copy_btn.setText("Sao chép")
