@@ -110,17 +110,16 @@ class AnnotaAppShell:
 
         self.hotkeys.start()
 
-        # Neo thanh dọc gọn sát cạnh phải, căn chính xác giữa chiều dọc màn hình
+        # Hiện thanh dọc trước để Qt tính đúng kích thước thật, sau đó neo sát giữa mép phải
+        self.dock.show()
         self.dock.adjustSize()
-        dock_size = self.dock.sizeHint()
         screen = QGuiApplication.primaryScreen()
         if screen is not None:
             geo = screen.availableGeometry()
             self.dock.move(
-                geo.right() - dock_size.width() - 10,
-                geo.center().y() - dock_size.height() // 2,
+                geo.right() - self.dock.width() - 10,
+                geo.center().y() - self.dock.height() // 2,
             )
-        self.dock.show()
         self.event_bus.toast_requested.emit(
             "info",
             "AnnotaAI đã neo mép phải (Ctrl+Shift+A Hỏi AI, Ctrl+Shift+G Đồ thị).",
