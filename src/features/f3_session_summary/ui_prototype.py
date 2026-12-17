@@ -104,7 +104,7 @@ class SessionSummaryWindow(FloatingCardWindow):
 
         self.export_pdf_btn = QPushButton("Xuất PDF")
         self.export_pdf_btn.setProperty("variant", "success")
-        self.export_pdf_btn.setIcon(svg_icon("file", "#F0FFF4", 14))
+        self.export_pdf_btn.setIcon(svg_icon("file", "#10155C", 14))
         self.export_pdf_btn.setIconSize(QSize(14, 14))
         self.export_pdf_btn.clicked.connect(self._on_export_pdf)
         self.footer_layout.addWidget(self.export_pdf_btn)

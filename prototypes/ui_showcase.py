@@ -43,22 +43,26 @@ def _as_embedded_widget(win: QWidget) -> QWidget:
 
 
 def _wrap_preview_block(title: str, module_tag: str, content_widget: QWidget) -> QFrame:
-    """Khung trưng bày chuẩn Drafting Slate: viền hairline, không bóng mờ rườm rà."""
+    """Khung trưng bày kính mờ Midnight Periwinkle theo mẫu Canva."""
     frame = QFrame()
     frame.setObjectName("PreviewBlock")
     frame.setStyleSheet(
-        "QFrame#PreviewBlock { background-color: #14171A; border: 1px solid #2B3138; border-radius: 8px; }"
+        "QFrame#PreviewBlock { "
+        "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, "
+        "stop:0 rgba(10, 14, 78, 185), stop:1 rgba(54, 65, 162, 118)); "
+        "border: 1px solid rgba(208, 216, 255, 0.36); "
+        "border-radius: 18px; }"
     )
     layout = QVBoxLayout(frame)
-    layout.setContentsMargins(14, 12, 14, 14)
+    layout.setContentsMargins(16, 14, 16, 16)
     layout.setSpacing(10)
 
     header = QHBoxLayout()
     lbl_title = QLabel(title)
-    lbl_title.setStyleSheet("font-size: 13px; font-weight: 600; color: #F1F3F5;")
+    lbl_title.setStyleSheet("font-size: 13.5px; font-weight: 700; color: #FFFFFF; background: transparent; border: none;")
     lbl_tag = QLabel(module_tag)
     lbl_tag.setStyleSheet(
-        "font-family: 'Cascadia Mono', Consolas, monospace; font-size: 11px; color: #8B95A1;"
+        "font-family: 'Cascadia Mono', Consolas, monospace; font-size: 11px; color: #BCC5FF; background: transparent; border: none;"
     )
     header.addWidget(lbl_title)
     header.addStretch()
@@ -73,9 +77,13 @@ class PrototypeShowcaseWindow(QMainWindow):
 
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("AnnotaAI Prototype (Drafting Slate)")
+        self.setWindowTitle("AnnotaAI Prototype (Midnight Periwinkle)")
         self.resize(1380, 860)
-        self.setStyleSheet("QMainWindow { background-color: #0E1114; }")
+        self.setStyleSheet(
+            "QMainWindow { "
+            "background: qradialgradient(cx:0.55, cy:0.10, radius:0.90, fx:0.55, fy:0.10, "
+            "stop:0 #141B82, stop:0.42 #050748, stop:1 #02022E); }"
+        )
 
         self.bus = EventBus()
         self.ai_client = MultiProviderAIClient()
@@ -96,27 +104,32 @@ class PrototypeShowcaseWindow(QMainWindow):
 
         # ================== CỘT TRÁI: ĐIỀU HƯỚNG ==================
         sidebar = QFrame()
-        sidebar.setFixedWidth(252)
+        sidebar.setFixedWidth(258)
         sidebar.setStyleSheet(
-            "QFrame { background-color: #14171A; border: 1px solid #2B3138; border-radius: 8px; }"
+            "QFrame { "
+            "background: qlineargradient(x1:0, y1:0, x2:0.8, y2:1, "
+            "stop:0 rgba(10, 14, 78, 220), stop:1 rgba(38, 46, 138, 175)); "
+            "border: 1px solid rgba(208, 216, 255, 0.38); border-radius: 18px; }"
         )
         side_layout = QVBoxLayout(sidebar)
-        side_layout.setContentsMargins(14, 16, 14, 14)
+        side_layout.setContentsMargins(14, 18, 14, 16)
         side_layout.setSpacing(10)
 
         brand_row = QHBoxLayout()
-        accent_bar = QFrame()
-        accent_bar.setFixedSize(4, 20)
-        accent_bar.setStyleSheet("background-color: #3182CE; border: none; border-radius: 2px;")
-        brand = QLabel("AnnotaAI Prototype")
-        brand.setStyleSheet("font-size: 15px; font-weight: 700; color: #F1F3F5; border: none;")
-        brand_row.addWidget(accent_bar)
+        brand_logo = QLabel()
+        brand_logo.setPixmap(svg_icon("brand_mark", "#8A97FF", 22).pixmap(22, 22))
+        brand_logo.setStyleSheet("border: none; background: transparent;")
+        brand = QLabel("ANNOTA AI")
+        brand.setStyleSheet(
+            "font-size: 15px; font-weight: 800; color: #FFFFFF; letter-spacing: 1.4px; border: none; background: transparent;"
+        )
+        brand_row.addWidget(brand_logo)
         brand_row.addWidget(brand)
         brand_row.addStretch()
         side_layout.addLayout(brand_row)
 
-        desc = QLabel("Giao diện chuẩn Drafting Slate dùng chung cho 3 gói chức năng.")
-        desc.setStyleSheet("font-size: 12px; color: #8B95A1; border: none;")
+        desc = QLabel("Giao diện Midnight Periwinkle Glass dùng chung cho 3 gói chức năng.")
+        desc.setStyleSheet("font-size: 12px; color: #B4BEFA; border: none; background: transparent;")
         desc.setWordWrap(True)
         side_layout.addWidget(desc)
 
@@ -138,7 +151,7 @@ class PrototypeShowcaseWindow(QMainWindow):
         side_layout.addWidget(self.nav_list, stretch=1)
 
         live_lbl = QLabel("Thử trực tiếp trên màn hình")
-        live_lbl.setStyleSheet("font-size: 12px; font-weight: 600; color: #C5CDD5; border: none; margin-top: 4px;")
+        live_lbl.setStyleSheet("font-size: 12px; font-weight: 600; color: #DCE2FF; border: none; background: transparent; margin-top: 4px;")
         side_layout.addWidget(live_lbl)
 
         btn_live_draw = QPushButton("Mở lớp phủ vẽ thật (F1)")
@@ -178,26 +191,30 @@ class PrototypeShowcaseWindow(QMainWindow):
         row.setSpacing(10)
 
         swatches = [
-            ("#14171A", "Canvas"),
-            ("#1C2024", "Surface"),
-            ("#2E343B", "Hairline"),
-            ("#2B6CB0", "Cobalt"),
-            ("#2F855A", "Sage"),
-            ("#D9483B", "Vermilion"),
+            ("#020232", "Midnight"),
+            ("#13197A", "Glow"),
+            ("#4A57FF", "Periwinkle"),
+            ("#7E8BFF", "Lavender"),
+            ("#EDF0FF", "Frosted"),
+            ("#D2DAFF", "Glass"),
         ]
         for hex_code, name in swatches:
             pill = QFrame()
-            pill.setStyleSheet("QFrame { background: #181C20; border: 1px solid #2B3138; border-radius: 6px; }")
+            pill.setStyleSheet(
+                "QFrame { background: rgba(6, 9, 58, 0.85); border: 1px solid rgba(208, 216, 255, 0.36); border-radius: 14px; }"
+            )
             p_lay = QHBoxLayout(pill)
-            p_lay.setContentsMargins(8, 5, 10, 5)
+            p_lay.setContentsMargins(10, 5, 12, 5)
             p_lay.setSpacing(7)
 
             dot = QFrame()
             dot.setFixedSize(12, 12)
-            dot.setStyleSheet(f"background: {hex_code}; border: 1px solid #495460; border-radius: 3px;")
+            dot.setStyleSheet(f"background: {hex_code}; border: 1px solid rgba(255,255,255,0.65); border-radius: 6px;")
 
             txt = QLabel(f"{name}  {hex_code}")
-            txt.setStyleSheet("font-family: 'Cascadia Mono', Consolas, monospace; font-size: 11px; color: #C5CDD5; border: none;")
+            txt.setStyleSheet(
+                "font-family: 'Cascadia Mono', Consolas, monospace; font-size: 11px; color: #E2E7FF; border: none; background: transparent;"
+            )
 
             p_lay.addWidget(dot)
             p_lay.addWidget(txt)
@@ -302,7 +319,7 @@ class PrototypeShowcaseWindow(QMainWindow):
         grid.setColumnStretch(1, 1)
 
         grid.addWidget(
-            _wrap_preview_block("Bảng màu chuẩn Drafting Slate", "tokens.py", self._make_palette_strip()),
+            _wrap_preview_block("Bảng màu Midnight Periwinkle (theo mẫu Canva)", "tokens.py", self._make_palette_strip()),
             0, 0, 1, 2,
         )
         grid.addWidget(

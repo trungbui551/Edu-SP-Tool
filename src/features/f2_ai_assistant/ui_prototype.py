@@ -51,8 +51,8 @@ class VisionQAWindow(FloatingCardWindow):
         self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview_label.setFixedHeight(112)
         self.preview_label.setStyleSheet(
-            "background-color: #111417; border: 1px dashed #323941; "
-            "border-radius: 6px; color: #8B95A1; padding: 8px;"
+            "background-color: rgba(5, 7, 48, 0.72); border: 1px dashed rgba(198, 208, 255, 0.36); "
+            "border-radius: 14px; color: #A7B1E6; padding: 8px;"
         )
         self.body_layout.addWidget(self.preview_label)
 
@@ -102,7 +102,7 @@ class VisionQAWindow(FloatingCardWindow):
 
         self.pin_session_btn = QPushButton("Ghim vào buổi học")
         self.pin_session_btn.setProperty("variant", "success")
-        self.pin_session_btn.setIcon(svg_icon("pin", "#F0FFF4", 14))
+        self.pin_session_btn.setIcon(svg_icon("pin", "#10155C", 14))
         self.pin_session_btn.setIconSize(QSize(14, 14))
         self.pin_session_btn.clicked.connect(self._on_pin_to_session)
         self.footer_layout.addWidget(self.pin_session_btn)
@@ -186,8 +186,8 @@ class HandwritingOCRWindow(FloatingCardWindow):
         self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview_label.setFixedHeight(104)
         self.preview_label.setStyleSheet(
-            "background-color: #111417; border: 1px dashed #323941; "
-            "border-radius: 6px; color: #8B95A1; padding: 8px;"
+            "background-color: rgba(5, 7, 48, 0.72); border: 1px dashed rgba(198, 208, 255, 0.36); "
+            "border-radius: 14px; color: #A7B1E6; padding: 8px;"
         )
         self.body_layout.addWidget(self.preview_label)
 

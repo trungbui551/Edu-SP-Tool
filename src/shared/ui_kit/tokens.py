@@ -1,30 +1,37 @@
-"""Design Tokens theo triết lý Drafting Slate (Bảng đá phiến & Dụng cụ kỹ thuật)."""
+"""Design Tokens theo mẫu Canva Blue & White Modern Glass (Midnight Navy + Periwinkle)."""
 
-# 5 sắc độ cốt lõi — trung tính khoáng, không ám tím SaaS
-BG_CANVAS = "#14171A"
-BG_SURFACE = "#1C2024"
-BG_INSET = "#111417"
-BORDER_HAIRLINE = "#2E343B"
-BORDER_STRONG = "#414A54"
+# Nền xanh đêm & độ sâu kính mờ
+BG_MIDNIGHT = "#020232"
+BG_MIDNIGHT_GLOW = "#13197A"
+BG_CARD_TOP = "#0B0F54"
+BG_CARD_BOTTOM = "#1B2276"
+BG_INSET = "#060838"
 
-# Màu nhấn học thuật điềm tĩnh & màu tín hiệu có chủ đích
-ACCENT_COBALT = "#2B6CB0"
-ACCENT_COBALT_HOVER = "#3182CE"
-SIGNAL_VERMILION = "#D9483B"
-SIGNAL_SAGE = "#2F855A"
-SIGNAL_AMBER = "#C07A28"
+# Viền sáng mảnh đặc trưng của mẫu Canva
+BORDER_GLASS = "rgba(210, 218, 255, 0.42)"
+BORDER_SUBTLE = "rgba(196, 205, 255, 0.24)"
 
-# Độ tương phản chữ chuẩn đọc lâu trên máy chiếu
-INK_PRIMARY = "#F1F3F5"
-INK_SECONDARY = "#C5CDD5"
-INK_MUTED = "#8B95A1"
+# Dải chuyển sắc nút viên thuốc (Periwinkle Gradient)
+PERIWINKLE_START = "#4A57FF"
+PERIWINKLE_END = "#7E8BFF"
+PERIWINKLE_BORDER = "#CDD5FF"
+FROSTED_WHITE = "#EDF0FF"
 
-# Bảng màu bút vẽ có độ tương phản cao trên cả slide sáng và tối
+# Màu trạng thái & chữ
+INK_PRIMARY = "#FFFFFF"
+INK_SECONDARY = "#D7DDFF"
+INK_MUTED = "#9AA4DF"
+
+SIGNAL_SUCCESS = "#26A67B"
+SIGNAL_DANGER = "#E55365"
+SIGNAL_WARNING = "#E8A440"
+
+# Bảng màu bút vẽ tương phản cao trên cả nền slide sáng và tối
 DRAWING_PALETTE = [
-    ("#D9483B", "Đỏ son"),
-    ("#E09F3E", "Vàng nghệ"),
-    ("#2F9E66", "Xanh lá"),
-    ("#3182CE", "Xanh phấn"),
-    ("#9B6BCC", "Tím mực"),
-    ("#F1F3F5", "Trắng phấn"),
+    ("#FF5A6E", "Đỏ san hô"),
+    ("#FFBE4F", "Vàng sáng"),
+    ("#34D399", "Xanh ngọc"),
+    ("#63A4FF", "Xanh da trời"),
+    ("#A78BFA", "Tím sáng"),
+    ("#FFFFFF", "Trắng"),
 ]

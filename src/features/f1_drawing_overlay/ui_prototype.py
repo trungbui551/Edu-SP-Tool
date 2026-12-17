@@ -149,8 +149,8 @@ class DrawingSubToolbar(FloatingDockBar):
                 callback=lambda t=tool_type: self._select_tool(t),
                 checkable=True,
             )
+            btn.setProperty("variant", "circle")
             btn.setFixedSize(30, 30)
-            btn.setStyleSheet("padding: 0px;")
             self._tool_group.addButton(btn, idx)
             if tool_type == ToolType.PEN:
                 btn.setChecked(True)
@@ -163,7 +163,7 @@ class DrawingSubToolbar(FloatingDockBar):
             swatch.setToolTip(name)
             swatch.setCursor(Qt.CursorShape.PointingHandCursor)
             swatch.setStyleSheet(
-                f"background-color: {hex_color}; border: 1px solid #414A54; border-radius: 9px; padding: 0;"
+                f"background-color: {hex_color}; border: 1.5px solid rgba(220,226,255,0.75); border-radius: 9px; padding: 0;"
             )
             swatch.clicked.connect(lambda _checked=False, c=hex_color: self._select_color(c))
             self.add_widget(swatch)
@@ -184,8 +184,8 @@ class DrawingSubToolbar(FloatingDockBar):
             ("clear", "trash", "Xóa toàn bộ nét vẽ", self.canvas.clear_all),
         ):
             b = self.add_action_button(aid, "", ic, tip, cb)
+            b.setProperty("variant", "circle")
             b.setFixedSize(30, 30)
-            b.setStyleSheet("padding: 0px;")
 
         self.wb_btn = self.add_action_button(
             "whiteboard", "Bảng", "board", "Đổi nền Trong suốt, Bảng trắng hoặc Bảng đen", self._on_whiteboard

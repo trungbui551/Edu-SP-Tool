@@ -58,14 +58,14 @@ class RegionSnipOverlay(QWidget):
             hole = QPainterPath()
             hole.addRect(sel)
             dim_path = full_path.subtracted(hole)
-            painter.fillPath(dim_path, QColor(14, 17, 20, 145))
+            painter.fillPath(dim_path, QColor(2, 3, 46, 155))
 
-            # Viền mảnh xanh học thuật + vạch góc thước kỹ thuật
-            painter.setPen(QPen(QColor("#3182CE"), 1.5))
+            # Viền sáng Periwinkle + vạch góc trắng
+            painter.setPen(QPen(QColor("#7E8BFF"), 1.6))
             painter.drawRect(sel)
 
             tick = 8
-            painter.setPen(QPen(QColor("#F1F3F5"), 2))
+            painter.setPen(QPen(QColor("#FFFFFF"), 2))
             for cx, cy, dx, dy in (
                 (sel.left(), sel.top(), tick, tick),
                 (sel.right(), sel.top(), -tick, tick),
@@ -77,20 +77,20 @@ class RegionSnipOverlay(QWidget):
 
             size_label = f"{sel.width()} x {sel.height()} px"
             badge_rect = QRect(sel.left(), max(8, sel.top() - 28), 116, 22)
-            painter.fillRect(badge_rect, QColor(20, 23, 26, 238))
-            painter.setPen(QPen(QColor("#323941"), 1))
+            painter.fillRect(badge_rect, QColor(10, 14, 78, 240))
+            painter.setPen(QPen(QColor("#C8D0FF"), 1))
             painter.drawRect(badge_rect)
             painter.setFont(QFont("Consolas", 10))
-            painter.setPen(QColor("#E6EBEF"))
+            painter.setPen(QColor("#FFFFFF"))
             painter.drawText(badge_rect, Qt.AlignmentFlag.AlignCenter, size_label)
         else:
-            painter.fillPath(full_path, QColor(14, 17, 20, 128))
+            painter.fillPath(full_path, QColor(2, 3, 46, 138))
 
-        banner = QRect((self.width() - 360) // 2, 24, 360, 34)
-        painter.setBrush(QColor(20, 23, 26, 242))
-        painter.setPen(QPen(QColor("#323941"), 1))
-        painter.drawRoundedRect(banner, 6, 6)
-        painter.setPen(QColor("#F1F3F5"))
+        banner = QRect((self.width() - 370) // 2, 24, 370, 36)
+        painter.setBrush(QColor(12, 16, 86, 244))
+        painter.setPen(QPen(QColor("#C8D0FF"), 1))
+        painter.drawRoundedRect(banner, 18, 18)
+        painter.setPen(QColor("#FFFFFF"))
         painter.drawText(banner, Qt.AlignmentFlag.AlignCenter, self._hint_text)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:

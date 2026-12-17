@@ -53,15 +53,15 @@ class FloatingDockBar(QWidget):
         self.bar_layout.setContentsMargins(10, 6, 8, 6)
         self.bar_layout.setSpacing(5)
 
-        # Vạch định vị màu xanh học thuật + tên thanh dụng cụ
-        marker = QFrame()
-        marker.setFixedSize(3, 16)
-        marker.setStyleSheet("background-color: #3182CE; border-radius: 1px;")
-        self.bar_layout.addWidget(marker)
+        # Logo hoa 8 cánh màu periwinkle giống mẫu Canva + tên thanh dụng cụ
+        logo_lbl = QLabel()
+        logo_lbl.setPixmap(svg_icon("brand_mark", "#8A97FF", 18).pixmap(18, 18))
+        logo_lbl.setStyleSheet("border: none; background: transparent;")
+        self.bar_layout.addWidget(logo_lbl)
 
-        self.grip_label = QLabel(title)
+        self.grip_label = QLabel(title.upper())
         self.grip_label.setStyleSheet(
-            "font-weight: 600; color: #C5CDD5; padding: 0 6px 0 3px; font-size: 12px;"
+            "font-weight: 700; color: #FFFFFF; padding: 0 8px 0 2px; font-size: 11.5px; letter-spacing: 1px;"
         )
         self.grip_label.setCursor(Qt.CursorShape.OpenHandCursor)
         self.bar_layout.addWidget(self.grip_label)
@@ -76,7 +76,7 @@ class FloatingDockBar(QWidget):
         # Nút thu gọn / mở rộng dùng SVG
         self.collapse_btn = QPushButton("")
         self.collapse_btn.setProperty("variant", "ghost")
-        self.collapse_btn.setIcon(svg_icon("minus", "#8B95A1", 14))
+        self.collapse_btn.setIcon(svg_icon("minus", "#CFD6FF", 14))
         self.collapse_btn.setIconSize(QSize(14, 14))
         self.collapse_btn.setFixedSize(26, 26)
         self.collapse_btn.setToolTip("Thu gọn thanh công cụ")
@@ -86,8 +86,8 @@ class FloatingDockBar(QWidget):
         if show_close:
             self.close_btn = QPushButton("")
             self.close_btn.setProperty("variant", "danger")
-            self.close_btn.setIcon(svg_icon("close", "#F2A29B", 14))
-            self.close_btn.setIconSize(QSize(14, 14))
+            self.close_btn.setIcon(svg_icon("close", "#FFB4BF", 13))
+            self.close_btn.setIconSize(QSize(13, 13))
             self.close_btn.setFixedSize(26, 26)
             self.close_btn.setToolTip("Đóng thanh công cụ")
             self.close_btn.clicked.connect(self.close_requested.emit)

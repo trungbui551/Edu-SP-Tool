@@ -77,13 +77,13 @@ class SummaryExporter:
         <head>
             <meta charset="utf-8" />
             <style>
-                body {{ font-family: 'Segoe UI', Arial, sans-serif; color: #181C20; line-height: 1.6; margin: 24px; }}
-                h1 {{ color: #14171A; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; font-size: 20px; }}
-                h2 {{ color: #2B6CB0; margin-top: 20px; font-size: 15px; }}
-                h3 {{ color: #1F2429; margin-top: 14px; font-size: 13.5px; }}
-                code {{ background: #EDF2F7; padding: 2px 5px; border-radius: 3px; font-family: Consolas, monospace; }}
-                blockquote {{ border-left: 3px solid #2B6CB0; padding-left: 12px; color: #4A5568; margin-left: 0; }}
-                hr {{ border: none; border-top: 1px solid #CBD5E0; margin: 20px 0; }}
+                body {{ font-family: 'Segoe UI', Arial, sans-serif; color: #0F144A; line-height: 1.6; margin: 24px; }}
+                h1 {{ color: #050842; border-bottom: 2px solid #4A57FF; padding-bottom: 8px; font-size: 20px; }}
+                h2 {{ color: #3643D9; margin-top: 20px; font-size: 15px; }}
+                h3 {{ color: #171D66; margin-top: 14px; font-size: 13.5px; }}
+                code {{ background: #EDF0FF; color: #242E9C; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; }}
+                blockquote {{ border-left: 3px solid #4A57FF; padding-left: 12px; color: #3D457A; margin-left: 0; background: #F5F7FF; padding-top: 6px; padding-bottom: 6px; }}
+                hr {{ border: none; border-top: 1px solid #C8D0FF; margin: 20px 0; }}
             </style>
         </head>
         <body>
