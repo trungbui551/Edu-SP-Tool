@@ -52,6 +52,7 @@ class DockActionSpec:
     tooltip: str
     callback: Any
     checkable: bool = False
+    shortcut: str = ""
 
 
 class EventBus(QObject):
@@ -59,6 +60,9 @@ class EventBus(QObject):
 
     # f2 (OCR) phát ra -> f1 (Drawing Overlay) lắng nghe để dán chữ sạch lên màn hình
     canvas_stamp_text = Signal(str, object)  # (text: str, rect: Optional[QRect])
+
+    # f2 (Công thức & Đồ thị) phát ra -> f1 lắng nghe để dán ảnh đồ thị/hình minh họa lên màn hình
+    canvas_stamp_pixmap = Signal(object, object)  # (pixmap: QPixmap, rect: Optional[QRect])
 
     # f2 (Vision Q&A / OCR) phát ra -> f3 (Session Summary) lắng nghe để lưu vào phiên giảng
     session_add_item = Signal(object)  # (item: SessionItem)

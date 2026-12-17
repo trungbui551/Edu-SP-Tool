@@ -241,6 +241,39 @@ class MultiProviderAIClient:
         )
         return self.ask_vision(image_b64=image_b64, prompt=prompt)
 
+    def analyze_formula_and_graph(self, image_b64: str) -> AIResponse:
+        """Phân tích công thức/phương trình và trả về JSON/Markdown kèm biểu thức vẽ đồ thị y = f(x)."""
+        if self.mock_mode:
+            time.sleep(0.55)
+            return AIResponse(
+                text=(
+                    "EXPRESSION: x**2 - 4*x + 3\n"
+                    "X_RANGE: -1, 5\n"
+                    "---\n"
+                    "### Phân tích phương trình bậc hai: `y = x² - 4x + 3`\n\n"
+                    "- **Dạng đồ thị:** Parabol quay bề lõm lên trên vì hệ số `a = 1 > 0`.\n"
+                    "- **Đỉnh cực tiểu:** `I(2, -1)` tại `x = -b / (2a) = 2`.\n"
+                    "- **Giao trục hoành (nghiệm):** `x = 1` và `x = 3` (từ `(x - 1)(x - 3) = 0`).\n"
+                    "- **Giao trục tung:** `(0, 3)`.\n\n"
+                    "Bạn có thể sửa trực tiếp biểu thức phía trên để vẽ hàm khác hoặc bấm **Dán đồ thị lên màn hình** khi đang giảng."
+                ),
+                provider_used="Demo / Mock Mode",
+                model_used="mock-math-v1",
+                elapsed_seconds=0.55,
+                is_mock=True,
+            )
+
+        prompt = (
+            "Hãy đọc công thức toán học, phương trình hoặc biểu thức viết tay trong vùng ảnh này. "
+            "Trả lời theo đúng định dạng 2 phần sau:\n"
+            "Dòng 1: EXPRESSION: <biểu thức Python hợp lệ theo biến x dùng sin, cos, tan, exp, log, sqrt, abs, pi, ** — VD: x**2 - 4*x + 3; nếu không vẽ được đồ thị 2D thì ghi NONE>\n"
+            "Dòng 2: X_RANGE: <xmin>, <xmax> (ví dụ: -6, 6)\n"
+            "Dòng 3: ---\n"
+            "Từ dòng 4 trở đi: Chú thích ngắn gọn bằng tiếng Việt (Markdown) giải thích ý nghĩa công thức, "
+            "các đại lượng/biến số, cực trị hoặc cách giải nhanh cho cả người dạy và người học."
+        )
+        return self.ask_vision(image_b64=image_b64, prompt=prompt)
+
     def summarize_session(self, items: list[dict[str, str]]) -> AIResponse:
         """Tổng hợp toàn bộ các dấu mốc đã lưu trong phiên giảng thành bản tóm tắt Markdown."""
         if self.mock_mode:

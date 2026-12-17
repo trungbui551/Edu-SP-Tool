@@ -24,6 +24,7 @@ class DrawingOverlayPlugin(BaseFeaturePlugin):
         self.toolbar.close_requested.connect(self.deactivate)
         self.toolbar.mode_changed.connect(self.context.event_bus.overlay_drawing_toggled.emit)
         self.context.event_bus.canvas_stamp_text.connect(self._on_stamp_text)
+        self.context.event_bus.canvas_stamp_pixmap.connect(self._on_stamp_pixmap)
 
     def get_dock_actions(self) -> list[DockActionSpec]:
         return [
@@ -34,6 +35,7 @@ class DrawingOverlayPlugin(BaseFeaturePlugin):
                 tooltip="Bật hoặc tắt lớp phủ vẽ chú thích trên màn hình",
                 callback=self.toggle,
                 checkable=True,
+                shortcut="Ctrl+Shift+D",
             )
         ]
 
@@ -69,6 +71,11 @@ class DrawingOverlayPlugin(BaseFeaturePlugin):
         if self.canvas is not None:
             self.canvas.stamp_text(text, rect)
             self.context.event_bus.toast_requested.emit("success", "Đã dán nội dung lên lớp phủ.")
+
+    def _on_stamp_pixmap(self, pixmap, rect) -> None:
+        if self.canvas is not None:
+            self.canvas.stamp_pixmap(pixmap, rect)
+            self.context.event_bus.toast_requested.emit("success", "Đã dán đồ thị lên lớp phủ.")
 
     def teardown(self) -> None:
         self.deactivate()

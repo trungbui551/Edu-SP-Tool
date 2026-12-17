@@ -23,7 +23,11 @@ from PySide6.QtWidgets import (
 
 from src.features.f1_drawing_overlay.plugin import DrawingOverlayPlugin
 from src.features.f1_drawing_overlay.ui_prototype import DrawingOverlayCanvas, DrawingSubToolbar
-from src.features.f2_ai_assistant.ui_prototype import HandwritingOCRWindow, VisionQAWindow
+from src.features.f2_ai_assistant.ui_prototype import (
+    FormulaGraphWindow,
+    HandwritingOCRWindow,
+    VisionQAWindow,
+)
 from src.features.f3_session_summary.ui_prototype import SessionSummaryWindow, SettingsWindow
 from src.shared.ai_client import MultiProviderAIClient
 from src.shared.contracts import AppContext, EventBus, SessionItem
@@ -83,7 +87,7 @@ class PrototypeShowcaseWindow(QMainWindow):
         self.live_f1_plugin.setup()
         self.live_snip = RegionSnipOverlay("Kéo chuột để chọn vùng chụp (nhấn Esc để hủy)")
 
-        self._nav_icons: list[str] = ["grid", "pen", "scan", "ocr", "book", "settings"]
+        self._nav_icons: list[str] = ["grid", "pen", "graph", "scan", "ocr", "book", "settings"]
         self._build_layout()
 
     def _build_layout(self) -> None:
@@ -143,7 +147,8 @@ class PrototypeShowcaseWindow(QMainWindow):
         self.nav_list.setIconSize(QSize(15, 15))
         nav_labels = [
             "Tất cả màn hình",
-            "Thanh Dock và Bảng vẽ (F1)",
+            "Thanh dọc và Bảng vẽ (F1)",
+            "Công thức và Đồ thị (F2)",
             "Hỏi AI theo vùng chọn (F2)",
             "Nhận diện chữ viết tay (F2)",
             "Phiên giảng và Xuất PDF (F3)",
@@ -178,7 +183,8 @@ class PrototypeShowcaseWindow(QMainWindow):
         # ================== CỘT PHẢI: KHUNG TRƯNG BÀY ==================
         self.pages = QStackedWidget()
         self.pages.addWidget(self._build_overview_page())
-        self.pages.addWidget(self._build_single_page("Thanh Dock và Bảng vẽ", "f1_drawing_overlay", self._make_docks_sample()))
+        self.pages.addWidget(self._build_single_page("Thanh dọc mép màn hình và Bảng vẽ", "f1_drawing_overlay", self._make_docks_sample()))
+        self.pages.addWidget(self._build_single_page("Công thức, Chú thích và Đồ thị tức thời", "f2_ai_assistant", self._make_formula_graph_sample()))
         self.pages.addWidget(self._build_single_page("Hỏi AI theo vùng chọn", "f2_ai_assistant", self._make_qa_sample()))
         self.pages.addWidget(self._build_single_page("Nhận diện chữ viết tay", "f2_ai_assistant", self._make_ocr_sample()))
         self.pages.addWidget(self._build_single_page("Phiên giảng và Tổng kết PDF", "f3_session_summary", self._make_summary_sample()))
@@ -237,34 +243,83 @@ class PrototypeShowcaseWindow(QMainWindow):
 
     def _make_docks_sample(self) -> QWidget:
         box = QWidget()
-        lay = QVBoxLayout(box)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(10)
+        root_row = QHBoxLayout(box)
+        root_row.setContentsMargins(0, 0, 0, 0)
+        root_row.setSpacing(18)
 
-        main_dock = FloatingDockBar(title="AnnotaAI", show_close=True)
-        main_dock.add_action_button("f1", "Vẽ", "pen", "Gói 1", checkable=True)
-        main_dock.add_separator()
-        main_dock.add_action_button("f2a", "Hỏi AI", "scan", "Gói 2")
-        main_dock.add_action_button("f2b", "Nhận diện chữ", "ocr", "Gói 2")
-        main_dock.add_separator()
-        main_dock.add_action_button("f3a", "Tổng kết", "book", "Gói 3")
-        main_dock.add_action_button("f3b", "Cài đặt", "settings", "Gói 3")
-        _as_embedded_widget(main_dock)
+        # Cột trái: Thanh dọc neo sát mép màn hình (dạng chính khi dạy online / tự học)
+        rail_col = QVBoxLayout()
+        rail_col.setSpacing(6)
+        lbl_rail = QLabel("Thanh dọc neo mép màn hình")
+        lbl_rail.setObjectName("MutedLabel")
+
+        side_rail = FloatingDockBar(title="AnnotaAI", show_close=True, orientation="vertical")
+        side_rail.add_action_button("f1", "Vẽ chú thích", "pen", "Bật lớp phủ vẽ", checkable=True, shortcut="Ctrl+Shift+D")
+        side_rail.add_separator()
+        side_rail.add_action_button("f2a", "Hỏi AI", "scan", "Giải thích vùng chọn", shortcut="Ctrl+Shift+A")
+        side_rail.add_action_button("f2g", "Công thức và Đồ thị", "graph", "Chú thích và vẽ đồ thị", shortcut="Ctrl+Shift+G")
+        side_rail.add_action_button("f2b", "Nhận diện chữ", "ocr", "OCR viết tay", shortcut="Ctrl+Shift+O")
+        side_rail.add_separator()
+        side_rail.add_action_button("f3a", "Tổng kết", "book", "Xuất PDF bài giảng", shortcut="Ctrl+Shift+S")
+        side_rail.add_action_button("f3b", "Cài đặt", "settings", "API và phím tắt")
+        _as_embedded_widget(side_rail)
+
+        rail_col.addWidget(lbl_rail)
+        rail_col.addWidget(side_rail, alignment=Qt.AlignmentFlag.AlignLeft)
+        rail_col.addStretch()
+        root_row.addLayout(rail_col)
+
+        # Cột phải: Bảng phím tắt toàn cục + Thanh công cụ vẽ chi tiết F1
+        right_col = QVBoxLayout()
+        right_col.setSpacing(10)
+
+        shortcut_box = QFrame()
+        shortcut_box.setStyleSheet(
+            "QFrame { background-color: #F4F6FC; border: 1px solid #C5CEE8; border-radius: 12px; }"
+        )
+        sc_lay = QVBoxLayout(shortcut_box)
+        sc_lay.setContentsMargins(14, 10, 14, 10)
+        sc_lay.setSpacing(5)
+        sc_title = QLabel("Phím tắt toàn cục (gọi nhanh từ PowerPoint, PDF bài báo, đề Toán, Zoom)")
+        sc_title.setObjectName("SectionLabel")
+        sc_lay.addWidget(sc_title)
+        for combo, desc in (
+            ("Ctrl+Shift+A", "Khoanh vùng bất kỳ trên màn hình để hiện popup giải thích"),
+            ("Ctrl+Shift+G", "Khoanh công thức hoặc phương trình viết tay để chú thích và vẽ đồ thị"),
+            ("Ctrl+Shift+O", "Khoanh chữ viết tay để chuyển thành văn bản in"),
+            ("Ctrl+Shift+D", "Bật hoặc tắt lớp phủ vẽ chú thích trực tiếp"),
+            ("Ctrl+Shift+S", "Mở danh sách dấu mốc và xuất tổng kết PDF"),
+        ):
+            line = QLabel(f"<b>{combo}</b> : {desc}")
+            line.setStyleSheet("color: #1D255E; background: transparent; border: none; font-size: 12px;")
+            sc_lay.addWidget(line)
+        right_col.addWidget(shortcut_box)
 
         dummy_canvas = DrawingOverlayCanvas()
         draw_bar = DrawingSubToolbar(dummy_canvas)
         _as_embedded_widget(draw_bar)
+        lbl_draw = QLabel("Thanh công cụ vẽ chi tiết khi bật chế độ Vẽ (Gói 1)")
+        lbl_draw.setObjectName("MutedLabel")
+        right_col.addWidget(lbl_draw)
+        right_col.addWidget(draw_bar, alignment=Qt.AlignmentFlag.AlignLeft)
+        right_col.addStretch()
 
-        lbl1 = QLabel("Thanh điều khiển chính (App Shell)")
-        lbl1.setObjectName("MutedLabel")
-        lbl2 = QLabel("Thanh công cụ vẽ chú thích (Gói 1)")
-        lbl2.setObjectName("MutedLabel")
-
-        lay.addWidget(lbl1)
-        lay.addWidget(main_dock, alignment=Qt.AlignmentFlag.AlignLeft)
-        lay.addWidget(lbl2)
-        lay.addWidget(draw_bar, alignment=Qt.AlignmentFlag.AlignLeft)
+        root_row.addLayout(right_col, stretch=1)
         return box
+
+    def _make_formula_graph_sample(self) -> QWidget:
+        win = FormulaGraphWindow(self.ctx)
+        win.expr_input.setText("x**2 - 4*x + 3")
+        win.plot_widget.plot("x**2 - 4*x + 3", -1.0, 5.0)
+        win.notes_view.set_markdown(
+            "### Phân tích phương trình: `y = x² - 4x + 3`\n\n"
+            "- **Đỉnh cực tiểu:** `I(2, -1)` tại `x = -b / (2a) = 2`.\n"
+            "- **Hai nghiệm cắt trục Ox:** `x = 1` và `x = 3` (đánh dấu chấm đỏ trên đồ thị).\n"
+            "- **Ứng dụng:** Giảng viên dán thẳng đồ thị lên bài giảng online, người học tự thử sửa hàm số để đối chiếu.",
+            meta_info="Groq Vision (0.9s)",
+        )
+        win.setMinimumHeight(560)
+        return _as_embedded_widget(win)
 
     def _make_qa_sample(self) -> QWidget:
         win = VisionQAWindow(self.ctx)
@@ -336,24 +391,28 @@ class PrototypeShowcaseWindow(QMainWindow):
             0, 0, 1, 2,
         )
         grid.addWidget(
-            _wrap_preview_block("Thanh Dock chính và Bảng vẽ chú thích", "f1_drawing_overlay", self._make_docks_sample()),
+            _wrap_preview_block("Thanh dọc neo mép màn hình, Phím tắt và Bảng vẽ", "app_registry + f1", self._make_docks_sample()),
             1, 0, 1, 2,
         )
         grid.addWidget(
-            _wrap_preview_block("Hỏi AI theo vùng chọn", "f2_ai_assistant", self._make_qa_sample()),
+            _wrap_preview_block("Công thức, Chú thích và Đồ thị tức thời", "f2_ai_assistant", self._make_formula_graph_sample()),
             2, 0,
         )
         grid.addWidget(
-            _wrap_preview_block("Nhận diện chữ viết tay và dán màn hình", "f2_ai_assistant", self._make_ocr_sample()),
+            _wrap_preview_block("Hỏi AI theo vùng chọn", "f2_ai_assistant", self._make_qa_sample()),
             2, 1,
         )
         grid.addWidget(
-            _wrap_preview_block("Phiên giảng, Tổng kết AI và Xuất PDF", "f3_session_summary", self._make_summary_sample()),
+            _wrap_preview_block("Nhận diện chữ viết tay và dán màn hình", "f2_ai_assistant", self._make_ocr_sample()),
             3, 0,
         )
         grid.addWidget(
-            _wrap_preview_block("Cài đặt API và Chế độ ngoại tuyến", "f3_session_summary", self._make_settings_sample()),
+            _wrap_preview_block("Phiên giảng, Tổng kết AI và Xuất PDF", "f3_session_summary", self._make_summary_sample()),
             3, 1,
+        )
+        grid.addWidget(
+            _wrap_preview_block("Cài đặt API và Chế độ ngoại tuyến", "f3_session_summary", self._make_settings_sample()),
+            4, 0, 1, 2,
         )
 
         scroll.setWidget(container)

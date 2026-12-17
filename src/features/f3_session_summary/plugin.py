@@ -34,6 +34,7 @@ class SessionSummaryPlugin(BaseFeaturePlugin):
                 icon_text="book",
                 tooltip="Xem danh sách dấu mốc, tạo bản tổng kết bài giảng và xuất PDF",
                 callback=self.open_summary,
+                shortcut="Ctrl+Shift+S",
             ),
             DockActionSpec(
                 action_id="open_settings",

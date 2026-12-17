@@ -41,6 +41,7 @@ _PATHS: dict[str, str] = {
     "grid": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     "check": '<path d="M20 6 9 17l-5-5"/>',
     "send": '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    "graph": '<path d="M3 3v18h18"/><path d="M7 15c2-6 4-8 6-4s4 2 6-5"/>',
     "brand_mark": '<ellipse cx="12" cy="5.5" rx="1.6" ry="3.2" fill="currentColor" stroke="none"/><ellipse cx="12" cy="18.5" rx="1.6" ry="3.2" fill="currentColor" stroke="none"/><ellipse cx="5.5" cy="12" rx="3.2" ry="1.6" fill="currentColor" stroke="none"/><ellipse cx="18.5" cy="12" rx="3.2" ry="1.6" fill="currentColor" stroke="none"/><circle cx="7.4" cy="7.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="16.6" cy="7.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="7.4" cy="16.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="16.6" cy="16.6" r="1.5" fill="currentColor" stroke="none"/>',
 }
 

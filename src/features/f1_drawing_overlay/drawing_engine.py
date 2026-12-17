@@ -11,7 +11,7 @@ from enum import Enum
 from typing import Optional
 
 from PySide6.QtCore import QPointF, QRect, Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPen
+from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
 
 
 class ToolType(str, Enum):
@@ -22,6 +22,7 @@ class ToolType(str, Enum):
     RECT = "rect"
     ELLIPSE = "ellipse"
     TEXT = "text"
+    IMAGE = "image"
     ERASER = "eraser"
 
 
@@ -35,6 +36,7 @@ class DrawAction:
     points: list[QPointF] = field(default_factory=list)
     text: str = ""
     rect: Optional[QRect] = None
+    pixmap: Optional[QPixmap] = None
 
 
 class DrawingEngine:
@@ -87,6 +89,22 @@ class DrawingEngine:
             )
         )
 
+    def add_stamped_pixmap(self, pixmap: QPixmap, rect: Optional[QRect] = None) -> None:
+        """[F1-05] Dán ảnh đồ thị/hình minh họa (nhận từ F2 qua EventBus) lên lớp phủ."""
+        target = rect or QRect(240, 160, pixmap.width(), pixmap.height())
+        if target.width() < 260 or target.height() < 160:
+            target = QRect(target.left(), target.top(), max(320, pixmap.width()), max(200, pixmap.height()))
+        self.redo_stack.clear()
+        self.actions.append(
+            DrawAction(
+                tool=ToolType.IMAGE,
+                color=self.current_color,
+                width=self.current_width,
+                rect=target,
+                pixmap=pixmap,
+            )
+        )
+
     def undo(self) -> None:
         """[F1-04] Hoàn tác thao tác gần nhất."""
         if self.actions:
@@ -114,6 +132,14 @@ class DrawingEngine:
             self._render_action(painter, action)
 
     def _render_action(self, painter: QPainter, action: DrawAction) -> None:
+        if action.tool == ToolType.IMAGE and action.pixmap is not None and action.rect is not None:
+            painter.save()
+            painter.drawPixmap(action.rect, action.pixmap)
+            painter.setPen(QPen(QColor("#3E4BF5"), 1.5))
+            painter.drawRoundedRect(action.rect, 10, 10)
+            painter.restore()
+            return
+
         if action.tool == ToolType.TEXT and action.rect is not None:
             # Khung chữ in sạch khi dán từ OCR hoặc công cụ Text
             painter.save()

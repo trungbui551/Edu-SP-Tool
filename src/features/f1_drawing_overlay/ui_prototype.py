@@ -67,6 +67,13 @@ class DrawingOverlayCanvas(QWidget):
             self.show()
         self.update()
 
+    def stamp_pixmap(self, pixmap, rect: Optional[QRect] = None) -> None:
+        """[F1-05] Dán ảnh đồ thị hàm số từ F2 lên lớp phủ."""
+        self.engine.add_stamped_pixmap(pixmap, rect)
+        if not self.isVisible():
+            self.show()
+        self.update()
+
     def undo(self) -> None:
         self.engine.undo()
         self.update()
@@ -150,7 +157,7 @@ class DrawingSubToolbar(FloatingDockBar):
                 checkable=True,
             )
             btn.setProperty("variant", "circle")
-            btn.setFixedSize(30, 30)
+            btn.setFixedSize(28, 28)
             self._tool_group.addButton(btn, idx)
             if tool_type == ToolType.PEN:
                 btn.setChecked(True)
@@ -171,7 +178,7 @@ class DrawingSubToolbar(FloatingDockBar):
         self.width_slider = QSlider(Qt.Orientation.Horizontal)
         self.width_slider.setRange(2, 16)
         self.width_slider.setValue(4)
-        self.width_slider.setFixedWidth(60)
+        self.width_slider.setFixedWidth(48)
         self.width_slider.setToolTip("Độ dày nét vẽ")
         self.width_slider.valueChanged.connect(self._select_width)
         self.add_widget(self.width_slider)
@@ -185,7 +192,7 @@ class DrawingSubToolbar(FloatingDockBar):
         ):
             b = self.add_action_button(aid, "", ic, tip, cb)
             b.setProperty("variant", "circle")
-            b.setFixedSize(30, 30)
+            b.setFixedSize(28, 28)
 
         self.wb_btn = self.add_action_button(
             "whiteboard", "Bảng", "board", "Đổi nền Trong suốt, Bảng trắng hoặc Bảng đen", self._on_whiteboard

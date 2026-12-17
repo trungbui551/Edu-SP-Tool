@@ -19,6 +19,11 @@ from PySide6.QtWidgets import (
     QSpinBox,
 )
 
+from src.features.f2_ai_assistant.math_graph_service import (
+    FormulaGraphService,
+    MathPlotWidget,
+    parse_formula_response,
+)
 from src.features.f2_ai_assistant.ocr_service import HandwritingOCRService
 from src.features.f2_ai_assistant.qa_service import QUICK_PROMPTS, VisionQAService
 from src.shared.ai_client import AIResponse, AIWorkerThread
@@ -268,3 +273,132 @@ class HandwritingOCRWindow(FloatingCardWindow):
         target_rect = self._current_capture.rect if self._current_capture else None
         self.context.event_bus.canvas_stamp_text.emit(text, target_rect)
         self.hide()
+
+
+class FormulaGraphWindow(FloatingCardWindow):
+    """Popup tức thời cho Công thức / Phương trình: Chú thích giải nhanh + Vẽ đồ thị trực tiếp."""
+
+    resnip_requested = Signal()
+
+    def __init__(self, context: AppContext) -> None:
+        super().__init__(
+            title="Công thức và Đồ thị",
+            badge_text="Math Graph",
+            width=500,
+            height=620,
+        )
+        self.context = context
+        self.graph_service = FormulaGraphService(context.ai_client)
+        self._current_capture: Optional[CaptureResult] = None
+        self._active_worker: Optional[AIWorkerThread] = None
+        self._build_ui()
+
+    def _build_ui(self) -> None:
+        # 1. Thanh nhập nhanh biểu thức y = f(x) để vẽ lại ngay tức thì
+        expr_row = QHBoxLayout()
+        expr_row.setSpacing(6)
+        lbl = QLabel("y =")
+        lbl.setObjectName("SectionLabel")
+        self.expr_input = QLineEdit()
+        self.expr_input.setPlaceholderText("Ví dụ: x**2 - 4*x + 3 hoặc sin(x)")
+        self.expr_input.returnPressed.connect(self._replot_from_input)
+
+        self.plot_btn = QPushButton("Vẽ đồ thị")
+        self.plot_btn.setProperty("variant", "primary")
+        self.plot_btn.setIcon(svg_icon("graph", "#FFFFFF", 14))
+        self.plot_btn.setIconSize(QSize(14, 14))
+        self.plot_btn.clicked.connect(self._replot_from_input)
+
+        expr_row.addWidget(lbl)
+        expr_row.addWidget(self.expr_input, stretch=1)
+        expr_row.addWidget(self.plot_btn)
+        self.body_layout.addLayout(expr_row)
+
+        # 2. Khung vẽ đồ thị hàm số tương tác
+        self.plot_widget = MathPlotWidget()
+        self.body_layout.addWidget(self.plot_widget)
+
+        # 3. Khung chú thích & phân tích công thức (cho cả người dạy & người học)
+        self.notes_view = MarkdownResultView("Khoanh vào phương trình trên đề Toán, bài báo hoặc chữ viết tay.")
+        self.body_layout.addWidget(self.notes_view, stretch=1)
+
+        # 4. Footer hành động
+        self.resnip_btn = QPushButton("Chọn vùng khác")
+        self.resnip_btn.setIcon(svg_icon("scan", "#141B54", 14))
+        self.resnip_btn.setIconSize(QSize(14, 14))
+        self.resnip_btn.clicked.connect(self.resnip_requested.emit)
+        self.footer_layout.addWidget(self.resnip_btn)
+
+        self.footer_layout.addStretch()
+
+        self.pin_btn_footer = QPushButton("Ghim buổi học")
+        self.pin_btn_footer.setIcon(svg_icon("pin", "#141B54", 14))
+        self.pin_btn_footer.setIconSize(QSize(14, 14))
+        self.pin_btn_footer.clicked.connect(self._on_pin)
+        self.footer_layout.addWidget(self.pin_btn_footer)
+
+        self.stamp_graph_btn = QPushButton("Dán đồ thị lên màn hình")
+        self.stamp_graph_btn.setProperty("variant", "success")
+        self.stamp_graph_btn.setIcon(svg_icon("stamp", "#FFFFFF", 14))
+        self.stamp_graph_btn.setIconSize(QSize(14, 14))
+        self.stamp_graph_btn.clicked.connect(self._on_stamp_graph)
+        self.footer_layout.addWidget(self.stamp_graph_btn)
+
+    def load_capture(self, capture: CaptureResult) -> None:
+        """Hiển thị Popup ngay cạnh vùng công thức vừa chọn và gọi AI phân tích + vẽ đồ thị."""
+        self._current_capture = capture
+        self._place_near_rect(capture.rect)
+        self.show()
+        self.raise_()
+
+        self.notes_view.set_loading("Đang đọc công thức và dựng đồ thị...")
+        self._active_worker = self.graph_service.build_worker(capture.base64_jpeg)
+        self._active_worker.finished_response.connect(self._on_done)
+        self._active_worker.start()
+
+    def _place_near_rect(self, target_rect) -> None:
+        screen = QApplication.primaryScreen()
+        if screen is None or target_rect is None:
+            return
+        geo = screen.availableGeometry()
+        x = target_rect.right() + 14
+        if x + self.width() > geo.right():
+            x = max(geo.left() + 12, target_rect.left() - self.width() - 14)
+        y = max(geo.top() + 16, min(target_rect.top(), geo.bottom() - self.height() - 16))
+        self.move(x, y)
+
+    def _on_done(self, response: AIResponse) -> None:
+        if not response.ok:
+            self.notes_view.set_error(response.error or "Không đọc được công thức.")
+            return
+        expr, x_min, x_max, md = parse_formula_response(response.text)
+        if expr:
+            self.expr_input.setText(expr)
+            self.plot_widget.plot(expr, x_min, x_max)
+        meta = f"{response.provider_used} ({response.elapsed_seconds}s)"
+        self.notes_view.set_markdown(md, meta_info=meta)
+
+    def _replot_from_input(self) -> None:
+        expr = self.expr_input.text().strip()
+        if expr:
+            self.plot_widget.plot(expr, -5.0, 5.0)
+
+    def _on_stamp_graph(self) -> None:
+        pixmap = self.plot_widget.render_to_pixmap()
+        target_rect = self._current_capture.rect if self._current_capture else None
+        self.context.event_bus.canvas_stamp_pixmap.emit(pixmap, target_rect)
+        self.context.event_bus.toast_requested.emit("success", "Đã dán đồ thị lên màn hình.")
+
+    def _on_pin(self) -> None:
+        if self._current_capture is None:
+            return
+        img_path = save_capture_to_file(self._current_capture, self.context.session_dir, prefix="math")
+        title = f"Công thức: {self.expr_input.text().strip() or 'Phân tích toán học'}"
+        item = SessionItem(
+            title=title[:48],
+            image_path=str(img_path),
+            content_md=self.notes_view.get_markdown(),
+            source="vision_qa",
+        )
+        self.context.event_bus.session_add_item.emit(item)
+        self.context.event_bus.toast_requested.emit("success", "Đã ghim công thức vào buổi học.")

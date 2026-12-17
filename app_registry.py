@@ -17,6 +17,7 @@ from src.features.f2_ai_assistant.plugin import AIAssistantPlugin
 from src.features.f3_session_summary.plugin import SessionSummaryPlugin
 from src.shared.ai_client import MultiProviderAIClient
 from src.shared.contracts import AppContext, BaseFeaturePlugin, EventBus
+from src.shared.hotkeys import GlobalHotkeyManager
 from src.shared.ui_kit import FloatingDockBar
 
 REGISTERED_PLUGINS: list[Type[BaseFeaturePlugin]] = [
@@ -78,8 +79,10 @@ class AnnotaAppShell:
         self.toast = ToastNotification()
         self.event_bus.toast_requested.connect(self.toast.show_message)
 
-        self.dock = FloatingDockBar(title="AnnotaAI", show_close=True)
+        # Thanh công cụ dọc neo sát mép phải màn hình, không che tiêu đề slide hay Zoom/Meet
+        self.dock = FloatingDockBar(title="AnnotaAI", show_close=True, orientation="vertical")
         self.dock.close_requested.connect(self.shutdown)
+        self.hotkeys = GlobalHotkeyManager()
 
     def start(self) -> None:
         """Khởi tạo và gắn toàn bộ các plugin đã đăng ký lên FloatingDockBar."""
@@ -97,22 +100,32 @@ class AnnotaAppShell:
                         tooltip=spec.tooltip,
                         callback=spec.callback,
                         checkable=spec.checkable,
+                        shortcut=spec.shortcut,
                     )
+                    if spec.shortcut:
+                        self.hotkeys.register(spec.action_id, spec.shortcut, spec.callback)
                 self.plugins.append(plugin)
             except Exception as exc:
                 print(f"[AnnotaAI] Lỗi nạp plugin {plugin_cls.__name__}: {exc}")
 
+        self.hotkeys.start()
+
+        # Neo thanh dọc gọn sát cạnh phải, căn giữa chiều dọc màn hình
         screen = QGuiApplication.primaryScreen()
         if screen is not None:
             geo = screen.availableGeometry()
-            self.dock.move(geo.center().x() - self.dock.width() // 2, geo.top() + 18)
+            self.dock.move(
+                geo.right() - self.dock.width() - 12,
+                geo.center().y() - self.dock.height() // 2,
+            )
         self.dock.show()
         self.event_bus.toast_requested.emit(
             "info",
-            "AnnotaAI sẵn sàng! (Đang bật Mock Mode)" if self.ai_client.mock_mode else "AnnotaAI sẵn sàng!",
+            "AnnotaAI đã neo mép phải (Ctrl+Shift+A Hỏi AI, Ctrl+Shift+G Đồ thị).",
         )
 
     def shutdown(self) -> None:
+        self.hotkeys.stop()
         for plugin in self.plugins:
             try:
                 plugin.teardown()
