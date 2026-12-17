@@ -110,13 +110,15 @@ class AnnotaAppShell:
 
         self.hotkeys.start()
 
-        # Neo thanh dọc gọn sát cạnh phải, căn giữa chiều dọc màn hình
+        # Neo thanh dọc gọn sát cạnh phải, căn chính xác giữa chiều dọc màn hình
+        self.dock.adjustSize()
+        dock_size = self.dock.sizeHint()
         screen = QGuiApplication.primaryScreen()
         if screen is not None:
             geo = screen.availableGeometry()
             self.dock.move(
-                geo.right() - self.dock.width() - 12,
-                geo.center().y() - self.dock.height() // 2,
+                geo.right() - dock_size.width() - 10,
+                geo.center().y() - dock_size.height() // 2,
             )
         self.dock.show()
         self.event_bus.toast_requested.emit(
