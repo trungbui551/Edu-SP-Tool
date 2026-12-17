@@ -176,8 +176,15 @@ QListWidget::item {
 }
 
 QListWidget::item:selected {
-    background-color: rgba(99, 102, 241, 0.25);
+    background-color: rgba(99, 102, 241, 0.35);
     border-color: #818CF8;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+QScrollArea, QScrollArea > QWidget > QWidget {
+    background: transparent;
+    border: none;
 }
 
 QProgressBar {

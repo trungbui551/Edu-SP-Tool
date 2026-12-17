@@ -153,7 +153,8 @@ class DrawingSubToolbar(FloatingDockBar):
                 callback=lambda t=tool_type: self._select_tool(t),
                 checkable=True,
             )
-            btn.setFixedWidth(36)
+            btn.setFixedWidth(32)
+            btn.setStyleSheet("padding: 4px 0px;")
             self._tool_group.addButton(btn, idx)
             if tool_type == ToolType.PEN:
                 btn.setChecked(True)
@@ -184,11 +185,17 @@ class DrawingSubToolbar(FloatingDockBar):
         self.add_separator()
 
         # Thao tác nhanh: Undo, Redo, Xóa hết, Bảng trắng
-        self.add_action_button("undo", "", "↩️", "Hoàn tác (Ctrl+Z)", self.canvas.undo)
-        self.add_action_button("redo", "", "↪️", "Làm lại (Ctrl+Y)", self.canvas.redo)
-        self.add_action_button("clear", "", "🗑️", "Xóa toàn bộ nét vẽ", self.canvas.clear_all)
+        for aid, ic, tip, cb in (
+            ("undo", "↩️", "Hoàn tác (Ctrl+Z)", self.canvas.undo),
+            ("redo", "↪️", "Làm lại (Ctrl+Y)", self.canvas.redo),
+            ("clear", "🗑️", "Xóa toàn bộ nét vẽ", self.canvas.clear_all),
+        ):
+            b = self.add_action_button(aid, "", ic, tip, cb)
+            b.setFixedWidth(32)
+            b.setStyleSheet("padding: 4px 0px;")
+
         self.wb_btn = self.add_action_button(
-            "whiteboard", "Bảng trắng", "🧾", "Chuyển nền Trong suốt / Bảng trắng / Bảng đen", self._on_whiteboard
+            "whiteboard", "Bảng", "🧾", "Chuyển nền Trong suốt / Bảng trắng / Bảng đen", self._on_whiteboard
         )
 
     def _on_toggle_draw_mode(self) -> None:

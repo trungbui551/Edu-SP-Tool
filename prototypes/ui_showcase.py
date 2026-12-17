@@ -299,7 +299,9 @@ def main() -> None:
     apply_app_theme(app)
 
     win = PrototypeShowcaseWindow()
-    win.show()
+    win.showNormal()
+    win.raise_()
+    win.activateWindow()
     sys.exit(app.exec())
 
 
