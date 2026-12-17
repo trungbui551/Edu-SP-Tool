@@ -17,8 +17,9 @@ build/
 dist/
 *.spec
 
-# OS / IDE
+# OS / IDE / Office lock files
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+~$*.docx
