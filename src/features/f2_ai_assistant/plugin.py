@@ -1,4 +1,4 @@
-"""Plugin đăng ký Gói 2 (Vision Q&A & Handwriting OCR) vào App Shell chính."""
+"""Plugin đăng ký Gói 2 (Hỏi AI & Nhận diện chữ viết tay) vào App Shell chính."""
 
 from __future__ import annotations
 
@@ -9,14 +9,14 @@ from src.shared.ui_kit import RegionSnipOverlay
 
 class AIAssistantPlugin(BaseFeaturePlugin):
     feature_id = "f2_ai_assistant"
-    display_name = "Trợ lý AI Vision & OCR"
+    display_name = "Trợ lý AI và OCR"
 
     def __init__(self, context: AppContext) -> None:
         super().__init__(context)
         self.qa_window: VisionQAWindow | None = None
         self.ocr_window: HandwritingOCRWindow | None = None
         self.snip_overlay: RegionSnipOverlay | None = None
-        self._pending_mode: str = "qa"  # "qa" | "ocr"
+        self._pending_mode: str = "qa"
 
     def setup(self) -> None:
         self.qa_window = VisionQAWindow(self.context)
@@ -32,15 +32,15 @@ class AIAssistantPlugin(BaseFeaturePlugin):
             DockActionSpec(
                 action_id="vision_qa",
                 label="Hỏi AI",
-                icon_text="🤖",
-                tooltip="Khoanh vùng bất kỳ trên màn hình để AI giải thích / dịch / phân tích",
+                icon_text="scan",
+                tooltip="Khoanh một vùng trên màn hình để giải thích, dịch hoặc phân tích",
                 callback=self.start_vision_qa,
             ),
             DockActionSpec(
                 action_id="handwriting_ocr",
-                label="OCR Viết tay",
-                icon_text="✍️",
-                tooltip="Khoanh chữ viết tay hoặc công thức để chuẩn hóa và dán lên màn hình",
+                label="Nhận diện chữ",
+                icon_text="ocr",
+                tooltip="Chuyển chữ viết tay hoặc công thức thành văn bản để dán lên màn hình",
                 callback=self.start_ocr,
             ),
         ]

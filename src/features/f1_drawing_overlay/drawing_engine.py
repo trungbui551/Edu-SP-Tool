@@ -117,10 +117,10 @@ class DrawingEngine:
         if action.tool == ToolType.TEXT and action.rect is not None:
             # Khung chữ in sạch khi dán từ OCR hoặc công cụ Text
             painter.save()
-            painter.setBrush(QColor(15, 23, 42, 225))
-            painter.setPen(QPen(QColor("#818CF8"), 1.5))
-            painter.drawRoundedRect(action.rect, 10, 10)
-            painter.setPen(QColor("#F8FAFC"))
+            painter.setBrush(QColor(24, 28, 32, 238))
+            painter.setPen(QPen(QColor("#3182CE"), 1.5))
+            painter.drawRoundedRect(action.rect, 6, 6)
+            painter.setPen(QColor("#F1F3F5"))
             font = QFont("Segoe UI", 14, QFont.Weight.DemiBold)
             painter.setFont(font)
             painter.drawText(

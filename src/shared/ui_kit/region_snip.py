@@ -1,23 +1,23 @@
-"""RegionSnipOverlay — Lớp phủ kéo chọn vùng màn hình chuẩn HiDPI dùng chung."""
+"""RegionSnipOverlay — Khung kéo chọn vùng màn hình chuẩn kỹ thuật Drafting Slate."""
 
 from __future__ import annotations
 
 from typing import Optional
 
 from PySide6.QtCore import QPoint, QRect, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QGuiApplication, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QGuiApplication, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
 from src.shared.capture import capture_region
 
 
 class RegionSnipOverlay(QWidget):
-    """Cho phép người dùng kéo chọn một khung chữ nhật trên màn hình rồi trả về CaptureResult."""
+    """Lớp phủ kéo chọn vùng chữ nhật với thước đo pixel chính xác, trả về CaptureResult."""
 
     region_captured = Signal(object)  # CaptureResult
     cancelled = Signal()
 
-    def __init__(self, hint_text: str = "Kéo chuột chọn vùng cần chụp • Nhấn ESC để hủy") -> None:
+    def __init__(self, hint_text: str = "Kéo chuột để chọn vùng chụp (nhấn Esc để hủy)") -> None:
         super().__init__(None)
         self._hint_text = hint_text
         self._origin: Optional[QPoint] = None
@@ -32,7 +32,6 @@ class RegionSnipOverlay(QWidget):
         self.setCursor(Qt.CursorShape.CrossCursor)
 
     def start_snip(self) -> None:
-        """Mở lớp phủ chọn vùng trên màn hình hiện tại chứa con trỏ chuột."""
         self._origin = None
         self._current = None
         screen = QGuiApplication.primaryScreen()
@@ -51,7 +50,6 @@ class RegionSnipOverlay(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        # Nền tối mờ toàn màn hình, khoét lỗ trong suốt tại vùng đang chọn
         full_path = QPainterPath()
         full_path.addRect(self.rect())
 
@@ -60,28 +58,39 @@ class RegionSnipOverlay(QWidget):
             hole = QPainterPath()
             hole.addRect(sel)
             dim_path = full_path.subtracted(hole)
-            painter.fillPath(dim_path, QColor(10, 15, 30, 135))
+            painter.fillPath(dim_path, QColor(14, 17, 20, 145))
 
-            # Viền sáng Indigo quanh vùng chọn
-            pen = QPen(QColor("#818CF8"), 2)
-            painter.setPen(pen)
+            # Viền mảnh xanh học thuật + vạch góc thước kỹ thuật
+            painter.setPen(QPen(QColor("#3182CE"), 1.5))
             painter.drawRect(sel)
 
-            # Nhãn kích thước vùng chọn
-            size_label = f"{sel.width()} × {sel.height()} px"
+            tick = 8
+            painter.setPen(QPen(QColor("#F1F3F5"), 2))
+            for cx, cy, dx, dy in (
+                (sel.left(), sel.top(), tick, tick),
+                (sel.right(), sel.top(), -tick, tick),
+                (sel.left(), sel.bottom(), tick, -tick),
+                (sel.right(), sel.bottom(), -tick, -tick),
+            ):
+                painter.drawLine(cx, cy, cx + dx, cy)
+                painter.drawLine(cx, cy, cx, cy + dy)
+
+            size_label = f"{sel.width()} x {sel.height()} px"
             badge_rect = QRect(sel.left(), max(8, sel.top() - 28), 116, 22)
-            painter.fillRect(badge_rect, QColor(15, 23, 42, 230))
-            painter.setPen(QColor("#E0E7FF"))
+            painter.fillRect(badge_rect, QColor(20, 23, 26, 238))
+            painter.setPen(QPen(QColor("#323941"), 1))
+            painter.drawRect(badge_rect)
+            painter.setFont(QFont("Consolas", 10))
+            painter.setPen(QColor("#E6EBEF"))
             painter.drawText(badge_rect, Qt.AlignmentFlag.AlignCenter, size_label)
         else:
-            painter.fillPath(full_path, QColor(10, 15, 30, 120))
+            painter.fillPath(full_path, QColor(14, 17, 20, 128))
 
-        # Banner hướng dẫn ở giữa phía trên
-        banner = QRect((self.width() - 380) // 2, 24, 380, 34)
-        painter.setBrush(QColor(15, 23, 42, 235))
-        painter.setPen(QPen(QColor("#6366F1"), 1))
-        painter.drawRoundedRect(banner, 10, 10)
-        painter.setPen(QColor("#F8FAFC"))
+        banner = QRect((self.width() - 360) // 2, 24, 360, 34)
+        painter.setBrush(QColor(20, 23, 26, 242))
+        painter.setPen(QPen(QColor("#323941"), 1))
+        painter.drawRoundedRect(banner, 6, 6)
+        painter.setPen(QColor("#F1F3F5"))
         painter.drawText(banner, Qt.AlignmentFlag.AlignCenter, self._hint_text)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
@@ -107,7 +116,6 @@ class RegionSnipOverlay(QWidget):
                 self.cancelled.emit()
                 return
 
-            # Đợi 80ms để lớp phủ ẩn hoàn toàn trước khi chụp màn hình sạch
             QTimer.singleShot(80, lambda r=global_rect: self._finish_capture(r))
 
     def _finish_capture(self, global_rect: QRect) -> None:

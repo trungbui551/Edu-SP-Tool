@@ -1,4 +1,4 @@
-"""Bộ UI Kit dùng chung cho AnnotaAI — đảm bảo 3 chức năng đồng bộ 100% giao diện."""
+"""Bộ UI Kit dùng chung cho AnnotaAI theo triết lý Drafting Slate."""
 
 from pathlib import Path
 
@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QApplication
 
 from src.shared.ui_kit.floating_card import FloatingCardWindow
 from src.shared.ui_kit.floating_dock import FloatingDockBar
+from src.shared.ui_kit.icons import svg_icon
 from src.shared.ui_kit.markdown_view import MarkdownResultView
 from src.shared.ui_kit.region_snip import RegionSnipOverlay
 
@@ -13,7 +14,7 @@ THEME_PATH = Path(__file__).resolve().parent / "theme.qss"
 
 
 def apply_app_theme(app: QApplication) -> None:
-    """Áp dụng stylesheet chuẩn Dark Glassmorphism cho toàn ứng dụng."""
+    """Áp dụng bảng kiểu Drafting Slate thống nhất cho toàn ứng dụng."""
     if THEME_PATH.exists():
         app.setStyleSheet(THEME_PATH.read_text(encoding="utf-8"))
 
@@ -24,4 +25,5 @@ __all__ = [
     "MarkdownResultView",
     "RegionSnipOverlay",
     "apply_app_theme",
+    "svg_icon",
 ]

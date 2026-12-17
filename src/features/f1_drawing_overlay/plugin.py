@@ -23,17 +23,15 @@ class DrawingOverlayPlugin(BaseFeaturePlugin):
         self.toolbar = DrawingSubToolbar(self.canvas)
         self.toolbar.close_requested.connect(self.deactivate)
         self.toolbar.mode_changed.connect(self.context.event_bus.overlay_drawing_toggled.emit)
-
-        # Lắng nghe sự kiện dán text OCR từ Feature 2
         self.context.event_bus.canvas_stamp_text.connect(self._on_stamp_text)
 
     def get_dock_actions(self) -> list[DockActionSpec]:
         return [
             DockActionSpec(
                 action_id="toggle_drawing",
-                label="Vẽ chú thích",
-                icon_text="✏️",
-                tooltip="Bật / tắt lớp phủ vẽ chú thích trực tiếp lên màn hình",
+                label="Vẽ",
+                icon_text="pen",
+                tooltip="Bật hoặc tắt lớp phủ vẽ chú thích trên màn hình",
                 callback=self.toggle,
                 checkable=True,
             )
@@ -70,7 +68,7 @@ class DrawingOverlayPlugin(BaseFeaturePlugin):
     def _on_stamp_text(self, text: str, rect) -> None:
         if self.canvas is not None:
             self.canvas.stamp_text(text, rect)
-            self.context.event_bus.toast_requested.emit("success", "Đã dán nội dung OCR lên lớp phủ!")
+            self.context.event_bus.toast_requested.emit("success", "Đã dán nội dung lên lớp phủ.")
 
     def teardown(self) -> None:
         self.deactivate()

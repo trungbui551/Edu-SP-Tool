@@ -77,11 +77,13 @@ class SummaryExporter:
         <head>
             <meta charset="utf-8" />
             <style>
-                body {{ font-family: 'Segoe UI', Arial, sans-serif; color: #1E293B; line-height: 1.5; }}
-                h1 {{ color: #312E81; border-bottom: 2px solid #6366F1; padding-bottom: 6px; }}
-                h2 {{ color: #4338CA; margin-top: 18px; }}
-                code {{ background: #F1F5F9; padding: 2px 5px; border-radius: 4px; }}
-                blockquote {{ border-left: 3px solid #6366F1; padding-left: 10px; color: #475569; }}
+                body {{ font-family: 'Segoe UI', Arial, sans-serif; color: #181C20; line-height: 1.6; margin: 24px; }}
+                h1 {{ color: #14171A; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; font-size: 20px; }}
+                h2 {{ color: #2B6CB0; margin-top: 20px; font-size: 15px; }}
+                h3 {{ color: #1F2429; margin-top: 14px; font-size: 13.5px; }}
+                code {{ background: #EDF2F7; padding: 2px 5px; border-radius: 3px; font-family: Consolas, monospace; }}
+                blockquote {{ border-left: 3px solid #2B6CB0; padding-left: 12px; color: #4A5568; margin-left: 0; }}
+                hr {{ border: none; border-top: 1px solid #CBD5E0; margin: 20px 0; }}
             </style>
         </head>
         <body>

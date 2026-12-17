@@ -1,6 +1,6 @@
-"""Prototype Giao diện chuẩn cho Gói 1 — Lớp phủ & Thanh công cụ Vẽ chú thích.
+"""Prototype Giao diện chuẩn cho Gói 1 — Lớp phủ & Thanh công cụ vẽ chú thích.
 
-Nhóm trưởng đã dựng sẵn bố cục theo đúng UI Kit.
+Áp dụng triết lý Drafting Slate (SVG vector icons, hairline, không emoji).
 Thành viên 1 hoàn thiện các phần đánh dấu TODO [F1-01..F1-05] trong đây và drawing_engine.py.
 """
 
@@ -8,12 +8,12 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PySide6.QtCore import QRect, Qt, Signal
+from PySide6.QtCore import QRect, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QGuiApplication, QKeySequence, QMouseEvent, QPainter, QShortcut
 from PySide6.QtWidgets import QButtonGroup, QPushButton, QSlider, QWidget
 
 from src.features.f1_drawing_overlay.drawing_engine import DrawingEngine, ToolType
-from src.shared.ui_kit import FloatingDockBar
+from src.shared.ui_kit import FloatingDockBar, svg_icon
 from src.shared.ui_kit.tokens import DRAWING_PALETTE
 
 
@@ -35,7 +35,6 @@ class DrawingOverlayCanvas(QWidget):
         self.setCursor(Qt.CursorShape.CrossCursor)
         self._fit_to_primary_screen()
 
-        # Phím tắt hoàn tác / làm lại cơ bản
         QShortcut(QKeySequence("Ctrl+Z"), self, activated=self.undo)
         QShortcut(QKeySequence("Ctrl+Y"), self, activated=self.redo)
 
@@ -85,9 +84,8 @@ class DrawingOverlayCanvas(QWidget):
         if self._whiteboard_mode == "white":
             painter.fillRect(self.rect(), QColor(248, 250, 252, 248))
         elif self._whiteboard_mode == "dark":
-            painter.fillRect(self.rect(), QColor(15, 23, 42, 245))
+            painter.fillRect(self.rect(), QColor(20, 23, 26, 246))
         elif not self._click_through:
-            # Màng alpha cực nhỏ (1/255) giúp Windows nhận sự kiện chuột toàn màn hình
             painter.fillRect(self.rect(), QColor(0, 0, 0, 1))
 
         self.engine.render(painter)
@@ -109,9 +107,9 @@ class DrawingOverlayCanvas(QWidget):
 
 
 class DrawingSubToolbar(FloatingDockBar):
-    """Thanh công cụ vẽ mẫu kế thừa trực tiếp từ FloatingDockBar (UI Kit)."""
+    """Thanh dụng cụ vẽ kế thừa từ FloatingDockBar với toàn bộ icon SVG sắc nét."""
 
-    mode_changed = Signal(bool)  # True = Draw mode, False = Click-through mode
+    mode_changed = Signal(bool)
 
     def __init__(self, canvas: DrawingOverlayCanvas) -> None:
         super().__init__(title="Bảng vẽ", show_close=True)
@@ -121,86 +119,83 @@ class DrawingSubToolbar(FloatingDockBar):
         self._build_controls()
 
     def _build_controls(self) -> None:
-        # Nút chuyển đổi Vẽ <-> Xuyên chuột
         self.draw_toggle_btn = self.add_action_button(
             action_id="draw_mode",
-            label="Đang vẽ",
-            icon_text="✏️",
-            tooltip="Chuyển giữa chế độ Vẽ và Xuyên chuột để lật slide",
+            label="Vẽ",
+            icon_text="pen",
+            tooltip="Chuyển giữa chế độ Vẽ và Xuyên chuột để thao tác slide",
             callback=self._on_toggle_draw_mode,
             checkable=True,
         )
         self.draw_toggle_btn.setChecked(True)
         self.add_separator()
 
-        # Nhóm công cụ vẽ chuẩn
         tools = [
-            (ToolType.PEN, "🖊️", "Bút vẽ tự do"),
-            (ToolType.HIGHLIGHTER, "🖍️", "Bút dạ quang"),
-            (ToolType.LASER, "🔴", "Bút Laser tự mờ (TODO F1-03)"),
-            (ToolType.ARROW, "↗️", "Mũi tên (TODO F1-03)"),
-            (ToolType.RECT, "▭", "Khung chữ nhật"),
-            (ToolType.ELLIPSE, "◯", "Hình tròn / Elip"),
-            (ToolType.TEXT, "T", "Gõ văn bản (TODO F1-03)"),
-            (ToolType.ERASER, "🧹", "Tẩy xóa (TODO F1-02)"),
+            (ToolType.PEN, "pen", "Bút vẽ tự do"),
+            (ToolType.HIGHLIGHTER, "highlighter", "Bút dạ quang"),
+            (ToolType.LASER, "laser", "Bút laser tự mờ (TODO F1-03)"),
+            (ToolType.ARROW, "arrow", "Mũi tên (TODO F1-03)"),
+            (ToolType.RECT, "rect", "Khung chữ nhật"),
+            (ToolType.ELLIPSE, "ellipse", "Hình elip"),
+            (ToolType.TEXT, "text", "Gõ chữ (TODO F1-03)"),
+            (ToolType.ERASER, "eraser", "Tẩy nét (TODO F1-02)"),
         ]
-        for idx, (tool_type, icon, tip) in enumerate(tools):
+        for idx, (tool_type, icon_name, tip) in enumerate(tools):
             btn = self.add_action_button(
                 action_id=f"tool_{tool_type.value}",
                 label="",
-                icon_text=icon,
+                icon_text=icon_name,
                 tooltip=tip,
                 callback=lambda t=tool_type: self._select_tool(t),
                 checkable=True,
             )
-            btn.setFixedWidth(32)
-            btn.setStyleSheet("padding: 4px 0px;")
+            btn.setFixedSize(30, 30)
+            btn.setStyleSheet("padding: 0px;")
             self._tool_group.addButton(btn, idx)
             if tool_type == ToolType.PEN:
                 btn.setChecked(True)
 
         self.add_separator()
 
-        # 6 chấm chọn màu từ Design Tokens
         for hex_color, name in DRAWING_PALETTE:
             swatch = QPushButton("")
-            swatch.setFixedSize(22, 22)
+            swatch.setFixedSize(18, 18)
             swatch.setToolTip(name)
             swatch.setCursor(Qt.CursorShape.PointingHandCursor)
             swatch.setStyleSheet(
-                f"background-color: {hex_color}; border: 2px solid #334155; border-radius: 11px; padding: 0;"
+                f"background-color: {hex_color}; border: 1px solid #414A54; border-radius: 9px; padding: 0;"
             )
             swatch.clicked.connect(lambda _checked=False, c=hex_color: self._select_color(c))
             self.add_widget(swatch)
 
-        # Thanh trượt chọn cỡ nét
         self.width_slider = QSlider(Qt.Orientation.Horizontal)
         self.width_slider.setRange(2, 16)
         self.width_slider.setValue(4)
-        self.width_slider.setFixedWidth(72)
+        self.width_slider.setFixedWidth(60)
         self.width_slider.setToolTip("Độ dày nét vẽ")
         self.width_slider.valueChanged.connect(self._select_width)
         self.add_widget(self.width_slider)
 
         self.add_separator()
 
-        # Thao tác nhanh: Undo, Redo, Xóa hết, Bảng trắng
         for aid, ic, tip, cb in (
-            ("undo", "↩️", "Hoàn tác (Ctrl+Z)", self.canvas.undo),
-            ("redo", "↪️", "Làm lại (Ctrl+Y)", self.canvas.redo),
-            ("clear", "🗑️", "Xóa toàn bộ nét vẽ", self.canvas.clear_all),
+            ("undo", "undo", "Hoàn tác (Ctrl+Z)", self.canvas.undo),
+            ("redo", "redo", "Làm lại (Ctrl+Y)", self.canvas.redo),
+            ("clear", "trash", "Xóa toàn bộ nét vẽ", self.canvas.clear_all),
         ):
             b = self.add_action_button(aid, "", ic, tip, cb)
-            b.setFixedWidth(32)
-            b.setStyleSheet("padding: 4px 0px;")
+            b.setFixedSize(30, 30)
+            b.setStyleSheet("padding: 0px;")
 
         self.wb_btn = self.add_action_button(
-            "whiteboard", "Bảng", "🧾", "Chuyển nền Trong suốt / Bảng trắng / Bảng đen", self._on_whiteboard
+            "whiteboard", "Bảng", "board", "Đổi nền Trong suốt, Bảng trắng hoặc Bảng đen", self._on_whiteboard
         )
 
     def _on_toggle_draw_mode(self) -> None:
         is_drawing = self.draw_toggle_btn.isChecked()
-        self.draw_toggle_btn.setText("✏️ Đang vẽ" if is_drawing else "🖱️ Xuyên chuột")
+        self.draw_toggle_btn.setText("Vẽ" if is_drawing else "Xuyên chuột")
+        self.draw_toggle_btn.setIcon(svg_icon("pen" if is_drawing else "cursor", "#FFFFFF" if is_drawing else "#DCE2E8", 15))
+        self.draw_toggle_btn.setIconSize(QSize(15, 15))
         self.canvas.set_click_through(not is_drawing)
         self.mode_changed.emit(is_drawing)
 
@@ -216,8 +211,8 @@ class DrawingSubToolbar(FloatingDockBar):
     def _on_whiteboard(self) -> None:
         mode = self.canvas.toggle_whiteboard()
         labels = {
-            "transparent": "🧾 Bảng trắng",
-            "white": "⬛ Bảng đen",
-            "dark": "🪟 Trong suốt",
+            "transparent": "Bảng",
+            "white": "Nền tối",
+            "dark": "Trong suốt",
         }
         self.wb_btn.setText(labels[mode])

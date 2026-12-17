@@ -1,4 +1,4 @@
-"""Plugin đăng ký Gói 3 (Session Summary, PDF Export & Settings) vào App Shell chính."""
+"""Plugin đăng ký Gói 3 (Tổng kết & Cài đặt) vào App Shell chính."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from src.shared.ui_kit import RegionSnipOverlay
 
 class SessionSummaryPlugin(BaseFeaturePlugin):
     feature_id = "f3_session_summary"
-    display_name = "Tổng kết & Cài đặt"
+    display_name = "Tổng kết và Cài đặt"
 
     def __init__(self, context: AppContext) -> None:
         super().__init__(context)
@@ -20,12 +20,10 @@ class SessionSummaryPlugin(BaseFeaturePlugin):
     def setup(self) -> None:
         self.summary_window = SessionSummaryWindow(self.context)
         self.settings_window = SettingsWindow(self.context)
-        self.snip_overlay = RegionSnipOverlay("Kéo chọn vùng slide cần lưu làm dấu mốc • ESC để hủy")
+        self.snip_overlay = RegionSnipOverlay("Kéo chọn vùng slide cần lưu làm dấu mốc (nhấn Esc để hủy)")
 
         self.summary_window.quick_snapshot_requested.connect(self._start_quick_snapshot)
         self.snip_overlay.region_captured.connect(self._on_snapshot_captured)
-
-        # Tự động gom các mục được ghim từ Feature 2 qua EventBus
         self.context.event_bus.session_add_item.connect(self._on_external_item_added)
 
     def get_dock_actions(self) -> list[DockActionSpec]:
@@ -33,15 +31,15 @@ class SessionSummaryPlugin(BaseFeaturePlugin):
             DockActionSpec(
                 action_id="open_summary",
                 label="Tổng kết",
-                icon_text="📚",
-                tooltip="Mở danh sách dấu mốc bài giảng, AI Tổng kết & Xuất PDF/Markdown",
+                icon_text="book",
+                tooltip="Xem danh sách dấu mốc, tạo bản tổng kết bài giảng và xuất PDF",
                 callback=self.open_summary,
             ),
             DockActionSpec(
                 action_id="open_settings",
                 label="Cài đặt",
-                icon_text="⚙️",
-                tooltip="Cấu hình API Key (Groq / GitHub Models / OpenRouter) và Demo Mode",
+                icon_text="settings",
+                tooltip="Cấu hình khóa API (Groq, GitHub Models, OpenRouter) và chế độ ngoại tuyến",
                 callback=self.open_settings,
             ),
         ]

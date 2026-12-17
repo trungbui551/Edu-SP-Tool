@@ -30,10 +30,10 @@ class ToastNotification(QLabel):
     """Thông báo nhỏ gọn tự ẩn sau 2.8 giây ở góc trên bên phải màn hình."""
 
     COLORS = {
-        "info": ("#1E293B", "#6366F1"),
-        "success": ("#064E3B", "#10B981"),
-        "warning": ("#78350F", "#F59E0B"),
-        "error": ("#7F1D1D", "#EF4444"),
+        "info": ("#1C2024", "#3182CE"),
+        "success": ("#1A2E25", "#2F855A"),
+        "warning": ("#2F2417", "#C07A28"),
+        "error": ("#301B1A", "#D9483B"),
     }
 
     def __init__(self) -> None:

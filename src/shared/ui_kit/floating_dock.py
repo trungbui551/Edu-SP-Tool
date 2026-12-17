@@ -1,10 +1,10 @@
-"""FloatingDockBar — Thanh công cụ nổi hình viên thuốc dùng chung cho App Shell & F1."""
+"""FloatingDockBar — Thanh dụng cụ nổi chuẩn Drafting Slate (SVG icons, không emoji)."""
 
 from __future__ import annotations
 
 from typing import Callable, Optional
 
-from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtCore import QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import (
     QFrame,
@@ -15,9 +15,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from src.shared.ui_kit.icons import _PATHS, svg_icon
+
 
 class FloatingDockBar(QWidget):
-    """Thanh công cụ nổi không viền, kéo thả tự do, hỗ trợ thu gọn thành nút tròn."""
+    """Thanh dụng cụ nổi không viền, kéo thả tự do bằng tay nắm, thu gọn gọn gàng."""
 
     close_requested = Signal()
 
@@ -41,43 +43,52 @@ class FloatingDockBar(QWidget):
         self._content_widgets: list[QWidget] = []
 
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(6, 6, 6, 6)
+        outer.setContentsMargins(4, 4, 4, 4)
 
         self.container = QWidget(self)
         self.container.setObjectName("FloatingDockContainer")
         outer.addWidget(self.container)
 
         self.bar_layout = QHBoxLayout(self.container)
-        self.bar_layout.setContentsMargins(10, 6, 10, 6)
-        self.bar_layout.setSpacing(6)
+        self.bar_layout.setContentsMargins(10, 6, 8, 6)
+        self.bar_layout.setSpacing(5)
 
-        # Tay nắm kéo thả thanh Dock
-        self.grip_label = QLabel(f"⋮⋮ {title}")
+        # Vạch định vị màu xanh học thuật + tên thanh dụng cụ
+        marker = QFrame()
+        marker.setFixedSize(3, 16)
+        marker.setStyleSheet("background-color: #3182CE; border-radius: 1px;")
+        self.bar_layout.addWidget(marker)
+
+        self.grip_label = QLabel(title)
         self.grip_label.setStyleSheet(
-            "font-weight: 700; color: #A5B4FC; padding: 0 6px 0 2px; font-size: 12px;"
+            "font-weight: 600; color: #C5CDD5; padding: 0 6px 0 3px; font-size: 12px;"
         )
         self.grip_label.setCursor(Qt.CursorShape.OpenHandCursor)
         self.bar_layout.addWidget(self.grip_label)
 
-        # Khu vực chứa các nút chức năng
+        # Khu vực nút chức năng
         self.tools_container = QWidget(self.container)
         self.tools_layout = QHBoxLayout(self.tools_container)
         self.tools_layout.setContentsMargins(0, 0, 0, 0)
-        self.tools_layout.setSpacing(6)
+        self.tools_layout.setSpacing(4)
         self.bar_layout.addWidget(self.tools_container)
 
-        # Nút thu gọn / mở rộng
-        self.collapse_btn = QPushButton("−")
+        # Nút thu gọn / mở rộng dùng SVG
+        self.collapse_btn = QPushButton("")
         self.collapse_btn.setProperty("variant", "ghost")
-        self.collapse_btn.setFixedSize(28, 28)
-        self.collapse_btn.setToolTip("Thu gọn / Mở rộng thanh công cụ")
+        self.collapse_btn.setIcon(svg_icon("minus", "#8B95A1", 14))
+        self.collapse_btn.setIconSize(QSize(14, 14))
+        self.collapse_btn.setFixedSize(26, 26)
+        self.collapse_btn.setToolTip("Thu gọn thanh công cụ")
         self.collapse_btn.clicked.connect(self.toggle_collapse)
         self.bar_layout.addWidget(self.collapse_btn)
 
         if show_close:
-            self.close_btn = QPushButton("✕")
+            self.close_btn = QPushButton("")
             self.close_btn.setProperty("variant", "danger")
-            self.close_btn.setFixedSize(28, 28)
+            self.close_btn.setIcon(svg_icon("close", "#F2A29B", 14))
+            self.close_btn.setIconSize(QSize(14, 14))
+            self.close_btn.setFixedSize(26, 26)
             self.close_btn.setToolTip("Đóng thanh công cụ")
             self.close_btn.clicked.connect(self.close_requested.emit)
             self.bar_layout.addWidget(self.close_btn)
@@ -91,9 +102,14 @@ class FloatingDockBar(QWidget):
         callback: Optional[Callable[[], None]] = None,
         checkable: bool = False,
     ) -> QPushButton:
-        """Thêm một nút chuẩn giao diện Dock."""
-        text = f"{icon_text} {label}".strip() if icon_text else label
-        btn = QPushButton(text)
+        """Thêm nút chuẩn Dock; tự nhận diện tên icon SVG (vd: 'pen', 'scan', 'book')."""
+        btn = QPushButton(label)
+        if icon_text in _PATHS:
+            btn.setIcon(svg_icon(icon_text, "#DCE2E8", 15))
+            btn.setIconSize(QSize(15, 15))
+        elif icon_text:
+            btn.setText(f"{icon_text} {label}".strip())
+
         btn.setProperty("variant", "dock")
         btn.setCheckable(checkable)
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -107,16 +123,14 @@ class FloatingDockBar(QWidget):
         return btn
 
     def add_widget(self, widget: QWidget) -> None:
-        """Thêm widget tùy chỉnh (vd: chọn màu, slider độ dày) vào thanh Dock."""
         self.tools_layout.addWidget(widget)
         self._content_widgets.append(widget)
         self.adjustSize()
 
     def add_separator(self) -> None:
-        """Thêm vạch ngăn cách tinh gọn giữa các nhóm nút."""
         sep = QFrame()
         sep.setFrameShape(QFrame.Shape.VLine)
-        sep.setFixedHeight(20)
+        sep.setFixedHeight(18)
         self.tools_layout.addWidget(sep)
 
     def get_button(self, action_id: str) -> Optional[QPushButton]:
@@ -125,7 +139,8 @@ class FloatingDockBar(QWidget):
     def toggle_collapse(self) -> None:
         self._collapsed = not self._collapsed
         self.tools_container.setVisible(not self._collapsed)
-        self.collapse_btn.setText("+" if self._collapsed else "−")
+        icon_name = "plus" if self._collapsed else "minus"
+        self.collapse_btn.setIcon(svg_icon(icon_name, "#8B95A1", 14))
         self.adjustSize()
 
     def mousePressEvent(self, event: QMouseEvent) -> None:

@@ -1,32 +1,30 @@
-"""Design Tokens thống nhất cho toàn bộ giao diện AnnotaAI."""
+"""Design Tokens theo triết lý Drafting Slate (Bảng đá phiến & Dụng cụ kỹ thuật)."""
 
-# Bảng màu Dark Glassmorphism + Indigo Accent
-BG_WINDOW = "#0F172A"
-BG_CARD = "#161E31"
-BG_ELEVATED = "#1E293B"
-BG_INPUT = "#0B1220"
+# 5 sắc độ cốt lõi — trung tính khoáng, không ám tím SaaS
+BG_CANVAS = "#14171A"
+BG_SURFACE = "#1C2024"
+BG_INSET = "#111417"
+BORDER_HAIRLINE = "#2E343B"
+BORDER_STRONG = "#414A54"
 
-BORDER_SUBTLE = "rgba(148, 163, 184, 0.24)"
-BORDER_ACCENT = "#6366F1"
+# Màu nhấn học thuật điềm tĩnh & màu tín hiệu có chủ đích
+ACCENT_COBALT = "#2B6CB0"
+ACCENT_COBALT_HOVER = "#3182CE"
+SIGNAL_VERMILION = "#D9483B"
+SIGNAL_SAGE = "#2F855A"
+SIGNAL_AMBER = "#C07A28"
 
-ACCENT_PRIMARY = "#6366F1"
-ACCENT_HOVER = "#4F46E5"
-ACCENT_SOFT = "rgba(99, 102, 241, 0.18)"
+# Độ tương phản chữ chuẩn đọc lâu trên máy chiếu
+INK_PRIMARY = "#F1F3F5"
+INK_SECONDARY = "#C5CDD5"
+INK_MUTED = "#8B95A1"
 
-TEXT_PRIMARY = "#F8FAFC"
-TEXT_SECONDARY = "#CBD5E1"
-TEXT_MUTED = "#94A3B8"
-
-SUCCESS = "#10B981"
-WARNING = "#F59E0B"
-DANGER = "#EF4444"
-
-# Bộ màu vẽ mặc định trên lớp phủ (tương phản tốt trên cả slide sáng và tối)
+# Bảng màu bút vẽ có độ tương phản cao trên cả slide sáng và tối
 DRAWING_PALETTE = [
-    ("#EF4444", "Đỏ nổi bật"),
-    ("#F59E0B", "Vàng cam"),
-    ("#10B981", "Xanh lá"),
-    ("#38BDF8", "Xanh dương"),
-    ("#A855F7", "Tím"),
-    ("#F8FAFC", "Trắng"),
+    ("#D9483B", "Đỏ son"),
+    ("#E09F3E", "Vàng nghệ"),
+    ("#2F9E66", "Xanh lá"),
+    ("#3182CE", "Xanh phấn"),
+    ("#9B6BCC", "Tím mực"),
+    ("#F1F3F5", "Trắng phấn"),
 ]
