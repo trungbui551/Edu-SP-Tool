@@ -284,7 +284,7 @@ class MultiProviderAIClient:
             ) or "- Chưa có dấu mốc nào — đây là bản tóm tắt mẫu."
             return AIResponse(
                 text=(
-                    "# Tổng kết Bài giảng (AnnotaAI)\n\n"
+                    "# Tổng kết Bài giảng (Edu-SP-Tool)\n\n"
                     "## 1. Các nội dung trọng tâm đã trình bày\n"
                     f"{bullet_lines}\n\n"
                     "## 2. Điểm cần ghi nhớ\n"

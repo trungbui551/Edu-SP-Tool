@@ -1,4 +1,4 @@
-"""Thư viện Icon Vector SVG tinh xảo cho AnnotaAI (thay thế hoàn toàn emoji).
+"""Thư viện Icon Vector SVG tinh xảo cho Edu-SP-Tool (thay thế hoàn toàn emoji).
 
 Mọi icon tuân thủ một hệ thống hình học thống nhất:
 viewBox 24x24, stroke-width 1.8, stroke-linecap round, stroke-linejoin round.

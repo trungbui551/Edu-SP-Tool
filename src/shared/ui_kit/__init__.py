@@ -1,4 +1,4 @@
-"""Bộ UI Kit dùng chung cho AnnotaAI theo triết lý Drafting Slate."""
+"""Bộ UI Kit dùng chung cho Edu-SP-Tool theo triết lý Drafting Slate."""
 
 from pathlib import Path
 
