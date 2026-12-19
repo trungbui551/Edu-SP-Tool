@@ -17,7 +17,7 @@ class RegionSnipOverlay(QWidget):
     region_captured = Signal(object)  # CaptureResult
     cancelled = Signal()
 
-    def __init__(self, hint_text: str = "Kéo chuột để chọn vùng chụp (nhấn Esc để hủy)") -> None:
+    def __init__(self, hint_text: str = "Kéo chuột để chọn vùng chụp (Esc hoặc chuột phải để hủy)") -> None:
         super().__init__(None)
         self._hint_text = hint_text
         self._origin: Optional[QPoint] = None
@@ -40,6 +40,7 @@ class RegionSnipOverlay(QWidget):
         self.show()
         self.raise_()
         self.activateWindow()
+        self.setFocus()  # để Esc hủy được ngay
 
     def _selection_rect(self) -> QRect:
         if self._origin is None or self._current is None:
@@ -93,7 +94,17 @@ class RegionSnipOverlay(QWidget):
         painter.setPen(QColor("#FFFFFF"))
         painter.drawText(banner, Qt.AlignmentFlag.AlignCenter, self._hint_text)
 
+    def cancel(self) -> None:
+        """Thoát màn khoanh vùng (Esc hoặc chuột phải), trả màn hình lại cho người dùng."""
+        self._origin = None
+        self._current = None
+        self.hide()
+        self.cancelled.emit()
+
     def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.RightButton:
+            self.cancel()
+            return
         if event.button() == Qt.MouseButton.LeftButton:
             self._origin = event.position().toPoint()
             self._current = self._origin
@@ -124,6 +135,6 @@ class RegionSnipOverlay(QWidget):
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         if event.key() == Qt.Key.Key_Escape:
-            self.hide()
-            self.cancelled.emit()
+            self.cancel()
+            return
         super().keyPressEvent(event)

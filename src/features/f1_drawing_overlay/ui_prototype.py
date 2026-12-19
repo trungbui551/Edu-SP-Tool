@@ -9,7 +9,7 @@ from __future__ import annotations
 import sys
 from typing import Callable, Optional
 
-from PySide6.QtCore import QPoint, QPointF, QRect, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor,
     QFocusEvent,
@@ -156,7 +156,9 @@ class DrawingOverlayCanvas(QWidget):
     def _fit_to_primary_screen(self) -> None:
         screen = QGuiApplication.primaryScreen()
         if screen is not None:
-            self.setGeometry(screen.geometry())
+            # Chừa thanh taskbar: lớp phủ đang ở chế độ Vẽ nhận mọi cú bấm, nếu che cả taskbar
+            # người dùng sẽ không chuyển được sang ứng dụng khác và tưởng máy bị treo.
+            self.setGeometry(screen.availableGeometry())
 
     def add_companion(self, widget: QWidget) -> None:
         """Đăng ký cửa sổ (thanh công cụ) luôn phải nằm trên lớp phủ để thao tác được."""
@@ -179,6 +181,16 @@ class DrawingOverlayCanvas(QWidget):
         for widget in self._companions:
             if widget.isVisible():
                 widget.raise_()
+
+    def event(self, event: QEvent) -> bool:
+        # Windows/macOS/X11 đều đẩy cửa sổ vừa được kích hoạt lên trên cùng. Lớp phủ phủ kín màn hình
+        # nên mỗi lần nó được kích hoạt (bấm vào sau khi bấm thanh công cụ, mở ô gõ chữ...) nó sẽ đè
+        # lên thanh công cụ vẽ, Dock chính và các thẻ nổi -> mọi cú bấm rơi vào lớp phủ. Vì vậy phải
+        # nâng các cửa sổ đó lại NGAY mỗi lần lớp phủ được kích hoạt, không chỉ lúc mới hiện.
+        handled = super().event(event)
+        if event.type() == QEvent.Type.WindowActivate:
+            self.raise_companions()
+        return handled
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
@@ -391,8 +403,19 @@ class DrawingOverlayCanvas(QWidget):
             painter.drawEllipse(self._hover_pos, radius - 2, radius - 2)
         painter.end()
 
+    def release_mouse(self) -> None:
+        """Lối thoát an toàn: chuyển sang Xuyên chuột để trả chuột cho máy, vẫn giữ nét vẽ."""
+        self.set_click_through(True)
+
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if self._click_through or event.button() != Qt.MouseButton.LeftButton:
+        if self._click_through:
+            return
+        if event.button() == Qt.MouseButton.RightButton:
+            if self.engine.is_drawing:
+                self.engine.cancel_stroke()
+            self.release_mouse()
+            return
+        if event.button() != Qt.MouseButton.LeftButton:
             return
         pos = event.position()
         if self._text_editor.is_open:
@@ -435,9 +458,12 @@ class DrawingOverlayCanvas(QWidget):
         super().leaveEvent(event)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
-        if event.key() == Qt.Key.Key_Escape and self.engine.is_drawing:
-            self.engine.cancel_stroke()
-            self.update()
+        if event.key() == Qt.Key.Key_Escape:
+            if self.engine.is_drawing:
+                self.engine.cancel_stroke()
+                self.update()
+            else:
+                self.release_mouse()
             return
         super().keyPressEvent(event)
 
@@ -460,6 +486,10 @@ class DrawingSubToolbar(FloatingDockBar):
         self.canvas.click_through_changed.connect(self._sync_draw_mode)
         self.canvas.history_changed.connect(self._sync_history_buttons)
         _install_history_shortcuts(self, self.canvas.undo, self.canvas.redo)
+        # Esc phải trả chuột về máy cả khi bàn phím đang ở thanh công cụ (vừa bấm chọn Tẩy, màu...)
+        esc = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
+        esc.setContext(Qt.ShortcutContext.WindowShortcut)
+        esc.activated.connect(self.canvas.release_mouse)
         self._sync_history_buttons()
 
     def _build_controls(self) -> None:
