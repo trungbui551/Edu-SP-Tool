@@ -22,7 +22,7 @@ from PySide6.QtGui import (
     QPixmap,
     QShortcut,
 )
-from PySide6.QtWidgets import QButtonGroup, QLineEdit, QPushButton, QSlider, QWidget
+from PySide6.QtWidgets import QApplication, QButtonGroup, QLineEdit, QPushButton, QSlider, QWidget
 
 from src.features.f1_drawing_overlay.drawing_engine import DrawingEngine, ToolType
 from src.shared.ui_kit import FloatingDockBar, svg_icon
@@ -164,6 +164,18 @@ class DrawingOverlayCanvas(QWidget):
             self._companions.append(widget)
 
     def raise_companions(self) -> None:
+        """Đưa mọi cửa sổ khác của ứng dụng lên trên lớp phủ toàn màn hình.
+
+        Lớp phủ cũng là cửa sổ "luôn trên cùng" nên khi hiện ra sẽ đè lên thanh Dock chính
+        (nút Thoát, AI, Tổng kết...) và các thẻ nổi đang mở, khiến chúng không bấm được.
+        Thanh công cụ vẽ (companion) được nâng sau cùng để luôn nằm trên hết.
+        """
+        for widget in QApplication.topLevelWidgets():
+            if widget is self or widget in self._companions or not widget.isVisible():
+                continue
+            if widget.windowType() in (Qt.WindowType.ToolTip, Qt.WindowType.Popup):
+                continue
+            widget.raise_()
         for widget in self._companions:
             if widget.isVisible():
                 widget.raise_()
