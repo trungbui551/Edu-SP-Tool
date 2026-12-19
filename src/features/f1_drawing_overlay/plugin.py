@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QRect
-from PySide6.QtGui import QGuiApplication, QPixmap
+from PySide6.QtCore import QRect, QTimer
+from PySide6.QtGui import QPixmap
 
 from src.features.f1_drawing_overlay.ui_prototype import DrawingOverlayCanvas, DrawingSubToolbar
 from src.shared.contracts import AppContext, BaseFeaturePlugin, DockActionSpec
@@ -52,20 +52,15 @@ class DrawingOverlayPlugin(BaseFeaturePlugin):
             return
         first_show = not self._active and not self._toolbar_placed
         self._active = True
-        self.toolbar.adjustSize()
-        if first_show:
-            screen = QGuiApplication.primaryScreen()
-            if screen is not None:
-                geo = screen.availableGeometry()
-                self.toolbar.move(
-                    geo.center().x() - self.toolbar.width() // 2,
-                    geo.bottom() - self.toolbar.height() - 28,
-                )
-            self._toolbar_placed = True
+        # Tính kích thước thật (gồm cả nút thêm sau setup) rồi đặt giữa đáy, không tràn mép
+        self.toolbar.fit_to_screen(center_bottom=first_show)
+        self._toolbar_placed = True
         # Lớp phủ hiện trước, thanh công cụ hiện sau để luôn nằm trên và bấm được
         self.canvas.show()
         self.toolbar.show()
         self.toolbar.raise_()
+        # Lần hiện đầu tiên style chưa áp xong nên kích thước nút còn nhỏ: căn lại sau vòng sự kiện
+        QTimer.singleShot(0, lambda: self.toolbar and self.toolbar.fit_to_screen(center_bottom=first_show))
 
     def deactivate(self) -> None:
         self._active = False

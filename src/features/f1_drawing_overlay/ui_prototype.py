@@ -523,6 +523,34 @@ class DrawingSubToolbar(FloatingDockBar):
             "whiteboard", "Bảng", "board", "Đổi nền Trong suốt, Bảng trắng hoặc Bảng đen", self._on_whiteboard
         )
 
+    # ------------------------------------------------------------ vị trí trên màn hình
+    def _target_screen_geometry(self) -> QRect:
+        screen = self.screen() if self.isVisible() else None
+        screen = screen or QGuiApplication.primaryScreen()
+        return screen.availableGeometry() if screen is not None else QRect(0, 0, 1280, 720)
+
+    def fit_to_screen(self, center_bottom: bool = False) -> None:
+        """Tính lại kích thước theo nội dung và giữ thanh công cụ nằm trọn trong màn hình."""
+        layout = self.layout()
+        if layout is not None:
+            layout.activate()
+        size = self.sizeHint().expandedTo(self.minimumSizeHint())
+        self.resize(size)
+        geo = self._target_screen_geometry()
+        if center_bottom:
+            x = geo.center().x() - size.width() // 2
+            y = geo.bottom() - size.height() - 28
+        else:
+            x, y = self.x(), self.y()
+        x = max(geo.left(), min(x, geo.right() - size.width() + 1))
+        y = max(geo.top(), min(y, geo.bottom() - size.height() + 1))
+        self.move(x, y)
+
+    def schedule_fit_to_screen(self) -> None:
+        """Đổi chữ trên nút chỉ cập nhật bố cục ở vòng sự kiện sau: căn lại ngay và thêm một lần nữa."""
+        self.fit_to_screen()
+        QTimer.singleShot(0, self.fit_to_screen)
+
     # ------------------------------------------------------------ chế độ vẽ / xuyên chuột
     def set_drawing_mode(self, is_drawing: bool) -> None:
         self.canvas.set_click_through(not is_drawing)
@@ -540,7 +568,7 @@ class DrawingSubToolbar(FloatingDockBar):
         self.draw_toggle_btn.setText("Vẽ" if is_drawing else "Xuyên chuột")
         self.draw_toggle_btn.setIcon(svg_icon("pen" if is_drawing else "cursor", "#FFFFFF", 15))
         self.draw_toggle_btn.setIconSize(QSize(15, 15))
-        self.adjustSize()
+        self.schedule_fit_to_screen()
         self.raise_()
         if changed:
             self.draw_toggle_btn.setProperty("_drawing", is_drawing)
@@ -587,4 +615,5 @@ class DrawingSubToolbar(FloatingDockBar):
             "dark": "Trong suốt",
         }
         self.wb_btn.setText(labels[mode])
+        self.schedule_fit_to_screen()
         self.raise_()

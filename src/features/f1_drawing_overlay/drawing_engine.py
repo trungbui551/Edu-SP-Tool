@@ -373,6 +373,7 @@ class DrawingEngine:
         else:
             target = QRect(0, 0, width, height)
             target.moveCenter(QPoint(bounds.center().x(), bounds.top() + bounds.height() // 3))
+            target = self._avoid_overlap(target, bounds)
         target = self._clamp_rect(target, bounds)
         action = DrawAction(
             tool=ToolType.TEXT, color="#FFFFFF", width=self.current_width,
@@ -407,6 +408,7 @@ class DrawingEngine:
         else:
             target = QRect(0, 0, draw_w, draw_h)
             target.moveCenter(bounds.center())
+            target = self._avoid_overlap(target, bounds)
         target = self._clamp_rect(target, bounds)
         action = DrawAction(
             tool=ToolType.IMAGE, color=self.current_color, width=self.current_width,
@@ -414,6 +416,31 @@ class DrawingEngine:
         )
         self._commit_new(action)
         return action
+
+    def _avoid_overlap(self, rect: QRect, bounds: QRect) -> QRect:
+        """Stamp không kèm vị trí: dời xuống / sang phải để không đè lên stamp đang có."""
+        stamps = [a.rect for a in self.actions if a.tool in (ToolType.TEXT, ToolType.IMAGE) and a.rect is not None]
+        if not stamps:
+            return rect
+        candidate = QRect(rect)
+        gap = 18
+        for _ in range(24):
+            clamped = self._clamp_rect(candidate, bounds)
+            blocker = next((r for r in stamps if r.adjusted(-gap, -gap, gap, gap).intersects(clamped)), None)
+            if blocker is None:
+                return clamped
+            # Ưu tiên đặt ngay dưới stamp đang chắn; hết chỗ thì chuyển sang cột bên phải
+            below = QRect(clamped)
+            below.moveTop(blocker.bottom() + gap)
+            if below.bottom() <= bounds.bottom() - STAMP_MARGIN:
+                candidate = below
+            else:
+                candidate = QRect(clamped)
+                candidate.moveLeft(blocker.right() + gap)
+                candidate.moveTop(bounds.top() + STAMP_MARGIN)
+                if candidate.right() > bounds.right() - STAMP_MARGIN:
+                    break
+        return rect
 
     @staticmethod
     def _clamp_rect(rect: QRect, bounds: QRect, margin: int = STAMP_MARGIN) -> QRect:
