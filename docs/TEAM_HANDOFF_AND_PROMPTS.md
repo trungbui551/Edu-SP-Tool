@@ -1,4 +1,4 @@
-# Hướng dẫn Bàn giao & Bộ Prompt Triển khai cho 3 Thành viên (AnnotaAI)
+# Hướng dẫn Bàn giao & Bộ Prompt Triển khai cho 3 Thành viên (Edu-SP-Tool)
 
 Tài liệu này nằm trực tiếp trong kho mã nguồn để 3 thành viên đọc ngay sau khi clone dự án và chuyển sang nhánh của mình.
 
@@ -41,7 +41,7 @@ python main.py
 ### Prompt — Thành viên 1 (`feat/f1-drawing`)
 
 ```text
-Bạn là lập trình viên Python/PySide6 đang triển khai Gói 1 (f1_drawing_overlay) cho dự án desktop đa nền tảng AnnotaAI.
+Bạn là lập trình viên Python/PySide6 đang triển khai Gói 1 (f1_drawing_overlay) cho dự án desktop đa nền tảng Edu-SP-Tool.
 
 BỐI CẢNH & RÀNG BUỘC BẮT BUỘC:
 1. Chỉ được phép chỉnh sửa các file bên trong thư mục `src/features/f1_drawing_overlay/` (`drawing_engine.py`, `ui_prototype.py`, `plugin.py`, `standalone.py`).
@@ -67,7 +67,7 @@ Hãy chạy kiểm thử bằng `python -m src.features.f1_drawing_overlay.stand
 ### Prompt — Thành viên 2 (`feat/f2-ai-assistant`)
 
 ```text
-Bạn là lập trình viên Python/PySide6 đang triển khai Gói 2 (f2_ai_assistant) cho dự án desktop đa nền tảng AnnotaAI.
+Bạn là lập trình viên Python/PySide6 đang triển khai Gói 2 (f2_ai_assistant) cho dự án desktop đa nền tảng Edu-SP-Tool.
 
 BỐI CẢNH & RÀNG BUỘC BẮT BUỘC:
 1. Chỉ được phép chỉnh sửa các file bên trong thư mục `src/features/f2_ai_assistant/` (`ui_prototype.py`, `qa_service.py`, `ocr_service.py`, `math_graph_service.py`, `plugin.py`, `standalone.py`).
@@ -95,7 +95,7 @@ Hãy chạy kiểm thử với `python -m src.features.f2_ai_assistant.standalon
 ### Prompt — Thành viên 3 (`feat/f3-session-export`)
 
 ```text
-Bạn là lập trình viên Python/PySide6 đang triển khai Gói 3 (f3_session_summary) cho dự án desktop đa nền tảng AnnotaAI.
+Bạn là lập trình viên Python/PySide6 đang triển khai Gói 3 (f3_session_summary) cho dự án desktop đa nền tảng Edu-SP-Tool.
 
 BỐI CẢNH & RÀNG BUỘC BẮT BUỘC:
 1. Chỉ được phép chỉnh sửa các file bên trong thư mục `src/features/f3_session_summary/` (`ui_prototype.py`, `session_store.py`, `summary_exporter.py`, `settings_manager.py`, `plugin.py`, `standalone.py`).
@@ -106,7 +106,7 @@ BỐI CẢNH & RÀNG BUỘC BẮT BUỘC:
 NHIỆM VỤ CẦN TRIỂN KHAI HOÀN CHỈNH:
 - Đọc kỹ toàn bộ file hiện có trong `src/features/f3_session_summary/`, `src/shared/contracts.py` và `src/shared/ai_client.py`.
 - [F3-01 & F3-02] Nâng cấp `SessionStore` & `SessionSummaryWindow`:
-  + Tự động lưu và khôi phục danh sách `SessionItem` từ file `.annota_session/session.json` khi đóng/mở app.
+  + Tự động lưu và khôi phục danh sách `SessionItem` từ file `.edusp_session/session.json` khi đóng/mở app.
   + Hiển thị ảnh thumbnail thu nhỏ cho từng mục trong `QListWidget` (nếu mục có ảnh tồn tại), chống lưu trùng `item_id` khi nhận từ `EventBus.session_add_item`, và thêm nút "Xóa toàn bộ phiên" có hộp thoại xác nhận.
 - [F3-03] Hoàn thiện luồng "Tạo bản tổng kết bài giảng": khóa nút khi `AIWorkerThread` đang chạy; cảnh báo lịch sự nếu chưa có dấu mốc nào.
 - [F3-04] Hoàn thiện `SummaryExporter` xuất `.md` (kèm thư mục ảnh đường dẫn tương đối chuẩn) và `.pdf` chuẩn A4 UTF-8 tiếng Việt theo bảng màu Blue & White (thêm ngày giờ buổi học, ảnh căn giữa gọn không tràn lề, không lỗi khi có mục không đính kèm ảnh).

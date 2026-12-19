@@ -1,1 +1,1 @@
-"""Gói gốc của ứng dụng AnnotaAI."""
+"""Gói gốc của ứng dụng Edu-SP-Tool."""

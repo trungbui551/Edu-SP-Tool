@@ -86,7 +86,13 @@ class AppContext:
         self.event_bus = event_bus
         self.ai_client = ai_client
         self.project_root = project_root or Path(__file__).resolve().parents[2]
-        self.session_dir = self.project_root / ".annota_session"
+        self.session_dir = self.project_root / ".edusp_session"
+        legacy_dir = self.project_root / ".annota_session"  # tên thư mục phiên trước khi đổi tên ứng dụng
+        if legacy_dir.is_dir() and not self.session_dir.exists():
+            try:
+                legacy_dir.rename(self.session_dir)
+            except OSError:
+                pass
         self.session_dir.mkdir(parents=True, exist_ok=True)
         self.user_settings_path = self.project_root / "config" / "user_settings.json"
 

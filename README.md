@@ -1,4 +1,4 @@
-# AnnotaAI — Ứng dụng Desktop Vẽ Chú Thích Màn Hình Tích Hợp AI
+# Edu-SP-Tool — Ứng dụng Desktop Vẽ Chú Thích Màn Hình Tích Hợp AI
 
 Ứng dụng Desktop đa nền tảng (**Windows / macOS / Linux**) viết bằng **Python + PySide6**, xây dựng theo mô hình **Prototype-First & Kiến trúc Plugin độc lập** cho nhóm 4 sinh viên.
 
@@ -16,7 +16,7 @@ pip install -r requirements.txt
 
 ## 2. Các lệnh chạy quan trọng
 
-| Mục đích | Lệnh chạy (từ thư mục gốc `annota-ai/`) |
+| Mục đích | Lệnh chạy (từ thư mục gốc `Edu-SP-Tool/`) |
 | :--- | :--- |
 | **Xem toàn bộ Prototype giao diện mẫu** (Nhóm trưởng duyệt với nhóm) | `python -m prototypes.ui_showcase` |
 | **Chạy ứng dụng hoàn chỉnh** (App Shell + cả 3 chức năng) | `python main.py` |

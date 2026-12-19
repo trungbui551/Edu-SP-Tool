@@ -66,8 +66,8 @@ class ToastNotification(QLabel):
         self._timer.start(2800)
 
 
-class AnnotaAppShell:
-    """Bộ điều phối chính của ứng dụng AnnotaAI."""
+class EduSPAppShell:
+    """Bộ điều phối chính của ứng dụng Edu-SP-Tool."""
 
     def __init__(self, app: QApplication) -> None:
         self.app = app
@@ -106,7 +106,7 @@ class AnnotaAppShell:
                         self.hotkeys.register(spec.action_id, spec.shortcut, spec.callback)
                 self.plugins.append(plugin)
             except Exception as exc:
-                print(f"[AnnotaAI] Lỗi nạp plugin {plugin_cls.__name__}: {exc}")
+                print(f"[Edu-SP-Tool] Lỗi nạp plugin {plugin_cls.__name__}: {exc}")
 
         self.hotkeys.start()
 

@@ -1,4 +1,4 @@
-"""Điểm khởi chạy chính của ứng dụng AnnotaAI (Đa nền tảng Windows / macOS / Linux)."""
+"""Điểm khởi chạy chính của ứng dụng Edu-SP-Tool (Đa nền tảng Windows / macOS / Linux)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import sys
 
 from PySide6.QtWidgets import QApplication
 
-from app_registry import AnnotaAppShell
+from app_registry import EduSPAppShell
 from src.shared.ui_kit import apply_app_theme, brand_app_icon
 
 
@@ -22,7 +22,7 @@ def main() -> None:
     app.setWindowIcon(brand_app_icon())
     apply_app_theme(app)
 
-    shell = AnnotaAppShell(app)
+    shell = EduSPAppShell(app)
     shell.start()
     sys.exit(app.exec())
 

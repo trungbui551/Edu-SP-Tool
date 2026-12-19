@@ -1,4 +1,4 @@
-"""Module chụp màn hình đa nền tảng chuẩn HiDPI/Retina cho AnnotaAI.
+"""Module chụp màn hình đa nền tảng chuẩn HiDPI/Retina cho Edu-SP-Tool.
 
 Dùng QScreen.grabWindow() tích hợp sẵn trong PySide6 để tự động đồng bộ tỷ lệ DPI
 trên Windows (125%/150%), macOS (Retina) và Linux X11, tránh lệch tọa độ.
