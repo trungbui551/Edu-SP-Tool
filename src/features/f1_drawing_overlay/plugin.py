@@ -45,6 +45,9 @@ class DrawingOverlayPlugin(BaseFeaturePlugin):
         if self._active:
             self.deactivate()
         else:
+            # Bấm nút Vẽ / Ctrl+Shift+D luôn mở ở chế độ Vẽ, kể cả khi lần trước tắt lúc đang Xuyên chuột
+            if self.toolbar is not None:
+                self.toolbar.set_drawing_mode(True)
             self.activate()
 
     def activate(self) -> None:
@@ -57,6 +60,14 @@ class DrawingOverlayPlugin(BaseFeaturePlugin):
         self._toolbar_placed = True
         # Lớp phủ hiện trước, thanh công cụ hiện sau để luôn nằm trên và bấm được
         self.canvas.show()
+        if not self.canvas.click_through:
+            # Nhận bàn phím ngay để Esc trả chuột về máy được (lớp phủ sẽ tự nâng thanh công cụ lại)
+            self.canvas.activateWindow()
+            self.canvas.setFocus()
+            self.context.event_bus.toast_requested.emit(
+                "info",
+                "Đang ở chế độ Vẽ: Chuột phải hoặc Esc để trả chuột, Ctrl+Shift+D để tắt lớp phủ.",
+            )
         self.toolbar.show()
         self.toolbar.raise_()
         # Lần hiện đầu tiên style chưa áp xong nên kích thước nút còn nhỏ: căn lại sau vòng sự kiện

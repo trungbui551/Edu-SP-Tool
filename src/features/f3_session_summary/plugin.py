@@ -20,7 +20,7 @@ class SessionSummaryPlugin(BaseFeaturePlugin):
     def setup(self) -> None:
         self.summary_window = SessionSummaryWindow(self.context)
         self.settings_window = SettingsWindow(self.context)
-        self.snip_overlay = RegionSnipOverlay("Kéo chọn vùng slide cần lưu làm dấu mốc (nhấn Esc để hủy)")
+        self.snip_overlay = RegionSnipOverlay("Kéo chọn vùng slide cần lưu làm dấu mốc (Esc hoặc chuột phải để hủy)")
 
         self.summary_window.quick_snapshot_requested.connect(self._start_quick_snapshot)
         self.snip_overlay.region_captured.connect(self._on_snapshot_captured)
