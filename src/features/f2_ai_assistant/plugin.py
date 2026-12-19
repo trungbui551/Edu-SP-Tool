@@ -96,4 +96,5 @@ class AIAssistantPlugin(BaseFeaturePlugin):
     def teardown(self) -> None:
         for w in (self.qa_window, self.graph_window, self.ocr_window):
             if w is not None:
+                w.stop_worker()
                 w.close()
