@@ -612,6 +612,11 @@ class DrawingEngine:
     def _render_action(self, painter: QPainter, action: DrawAction) -> None:
         if action.tool == ToolType.IMAGE and action.pixmap is not None and action.rect is not None:
             painter.save()
+            if action.pixmap.hasAlphaChannel():
+                # Ảnh nền trong suốt (đồ thị "xóa phông"): dán thẳng lên slide, không lót thẻ trắng
+                painter.drawPixmap(QRectF(action.rect), action.pixmap, QRectF(action.pixmap.rect()))
+                painter.restore()
+                return
             frame = QRectF(action.rect).adjusted(-6, -6, 6, 6)
             painter.setPen(QPen(QColor("#9BA8D4"), 1.2))
             painter.setBrush(QColor("#FFFFFF"))

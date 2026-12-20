@@ -6,6 +6,7 @@ Mã đầu mục công việc liên quan: F3-01, F3-02, F3-06.
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -17,7 +18,29 @@ class SessionStore:
 
     def __init__(self, storage_path: Optional[Path] = None) -> None:
         self.storage_path = storage_path
-        self.items = self._load_items()
+        # Khi file phiên hỏng: đường dẫn bản sao lưu file hỏng (None nếu không cất được) và lý do
+        self.recovered_backup: Optional[Path] = None
+        self.load_error: Optional[str] = None
+        try:
+            self.items = self._load_items()
+        except ValueError as exc:
+            # File phiên hỏng (tắt máy giữa chừng, sửa tay...) không được làm sập cả Gói 3:
+            # cất file hỏng sang bên cạnh để còn khôi phục, rồi bắt đầu một phiên trống.
+            self.items = []
+            self.load_error = str(exc)
+            self.recovered_backup = self._quarantine_corrupt_file()
+
+    def _quarantine_corrupt_file(self) -> Optional[Path]:
+        """Đổi tên file phiên hỏng thành session.corrupt-<thời gian>.json, không xoá dữ liệu."""
+        if self.storage_path is None or not self.storage_path.exists():
+            return None
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        backup = self.storage_path.with_name(f"{self.storage_path.stem}.corrupt-{stamp}{self.storage_path.suffix}")
+        try:
+            self.storage_path.replace(backup)
+        except OSError:
+            return None
+        return backup
 
     def _load_items(self) -> list[SessionItem]:
         if self.storage_path is None or not self.storage_path.exists():

@@ -16,7 +16,9 @@ THEME_PATH = Path(__file__).resolve().parent / "theme.qss"
 def apply_app_theme(app: QApplication) -> None:
     """Áp dụng bảng kiểu thống nhất cho toàn ứng dụng."""
     if THEME_PATH.exists():
-        app.setStyleSheet(THEME_PATH.read_text(encoding="utf-8"))
+        qss = THEME_PATH.read_text(encoding="utf-8")
+        assets = (THEME_PATH.parent / "assets").as_posix()
+        app.setStyleSheet(qss.replace("{ASSETS}", assets))
 
 
 __all__ = [

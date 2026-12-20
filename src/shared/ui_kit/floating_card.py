@@ -38,6 +38,8 @@ class FloatingCardWindow(QWidget):
             | Qt.WindowType.Window
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        # Hiện tooltip cả khi thẻ nổi không phải cửa sổ đang được chọn
+        self.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
         self.resize(width, height)
 
         outer = QVBoxLayout(self)

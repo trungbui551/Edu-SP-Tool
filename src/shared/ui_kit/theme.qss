@@ -6,6 +6,43 @@
     color: #0E133D;
 }
 
+/* Chú thích khi rê chuột: phải đặt cả nền lẫn chữ. Quy tắc * ở trên tô chữ xanh đêm, còn nền
+   tooltip lấy theo hệ điều hành (Windows chế độ tối = đen) nên chữ gần như không đọc được. */
+QToolTip {
+    background-color: #0B0F54;
+    color: #FFFFFF;
+    border: 1px solid #7E8BFF;
+    padding: 6px 9px;
+    font-size: 12px;
+}
+
+/* Menu chuột phải (Hoàn tác, Cắt, Sao chép, Dán...) — không để nền theo chế độ tối của Windows */
+QMenu {
+    background-color: #FFFFFF;
+    color: #0E133D;
+    border: 1px solid #B8C3E6;
+    border-radius: 8px;
+    padding: 4px;
+}
+QMenu::item {
+    background-color: transparent;
+    color: #0E133D;
+    padding: 6px 22px 6px 12px;
+    border-radius: 5px;
+}
+QMenu::item:selected {
+    background-color: #0B1048;
+    color: #FFFFFF;
+}
+QMenu::item:disabled {
+    color: #9AA3C7;
+}
+QMenu::separator {
+    height: 1px;
+    background-color: #E1E6F5;
+    margin: 4px 6px;
+}
+
 /* MẢNG TỐI 1: Thanh Dock nổi xanh đêm nổi bật trên nền slide trắng */
 QWidget#FloatingDockContainer {
     background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
@@ -231,6 +268,52 @@ QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QComboBox:focus, QSpinBo
 QComboBox::drop-down {
     border: none;
     width: 24px;
+}
+
+/* Mũi tên dùng ảnh SVG: khi đã tô kiểu bo góc, Qt bỏ mũi tên mặc định của Windows nên phải tự vẽ.
+   {ASSETS} được apply_app_theme thay bằng đường dẫn thư mục assets. */
+QComboBox::down-arrow {
+    image: url({ASSETS}/chevron_down.svg);
+    width: 12px;
+    height: 12px;
+}
+QComboBox::down-arrow:disabled {
+    image: url({ASSETS}/chevron_down_disabled.svg);
+}
+
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {
+    subcontrol-origin: border;
+    width: 20px;
+    border: none;
+    background: transparent;
+}
+QAbstractSpinBox::up-button {
+    subcontrol-position: top right;
+    margin: 3px 4px 0 0;
+}
+QAbstractSpinBox::down-button {
+    subcontrol-position: bottom right;
+    margin: 0 4px 3px 0;
+}
+QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover {
+    background-color: #E3E8FA;
+    border-radius: 4px;
+}
+QAbstractSpinBox::up-arrow {
+    image: url({ASSETS}/chevron_up.svg);
+    width: 10px;
+    height: 10px;
+}
+QAbstractSpinBox::down-arrow {
+    image: url({ASSETS}/chevron_down.svg);
+    width: 10px;
+    height: 10px;
+}
+QAbstractSpinBox::up-arrow:disabled, QAbstractSpinBox::up-arrow:off {
+    image: url({ASSETS}/chevron_up_disabled.svg);
+}
+QAbstractSpinBox::down-arrow:disabled, QAbstractSpinBox::down-arrow:off {
+    image: url({ASSETS}/chevron_down_disabled.svg);
 }
 
 QComboBox QAbstractItemView {

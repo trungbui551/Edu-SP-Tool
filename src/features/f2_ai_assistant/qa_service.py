@@ -118,8 +118,6 @@ class VisionQAService:
         blocks: list[str] = []
         for idx, turn in enumerate(self.turns, start=1):
             header = f"#### Lượt {idx}: {turn.display_label}"
-            if turn.meta_info:
-                header += f"\n*{turn.meta_info}*"
             blocks.append(f"{header}\n\n{turn.answer_md}")
 
         if trailing_error:

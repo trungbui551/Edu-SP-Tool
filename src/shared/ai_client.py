@@ -201,7 +201,8 @@ class MultiProviderAIClient:
                 "role": "system",
                 "content": (
                     "Bạn là trợ lý giảng dạy thông minh tích hợp trong ứng dụng thuyết trình. "
-                    "Trả lời bằng tiếng Việt ngắn gọn, rõ ràng, định dạng Markdown dễ đọc trên màn hình chiếu."
+                    "Trả lời bằng tiếng Việt ngắn gọn, rõ ràng, định dạng Markdown dễ đọc trên màn hình chiếu. "
+                    "Khi viết công thức toán, KHÔNG dùng LaTeX hay dấu $; hãy viết bằng ký hiệu Unicode dễ đọc, ví dụ x², x³, √(b² − 4ac), a/b, ±, ≤, ≥, ≠, ≈, ⇒, π, Δ, x₁, x₂."
                 ),
             }
         ]
@@ -270,7 +271,8 @@ class MultiProviderAIClient:
             "Dòng 2: X_RANGE: <xmin>, <xmax> (ví dụ: -6, 6)\n"
             "Dòng 3: ---\n"
             "Từ dòng 4 trở đi: Chú thích ngắn gọn bằng tiếng Việt (Markdown) giải thích ý nghĩa công thức, "
-            "các đại lượng/biến số, cực trị hoặc cách giải nhanh cho cả người dạy và người học."
+            "các đại lượng/biến số, cực trị hoặc cách giải nhanh cho cả người dạy và người học. "
+            "Khi viết công thức toán, KHÔNG dùng LaTeX hay dấu $; hãy viết bằng ký hiệu Unicode dễ đọc, ví dụ x², x³, √(b² − 4ac), a/b, ±, ≤, ≥, ≠, ≈, ⇒, π, Δ, x₁, x₂ (riêng dòng EXPRESSION vẫn viết biểu thức Python như hướng dẫn ở trên)."
         )
         return self.ask_vision(image_b64=image_b64, prompt=prompt)
 
@@ -312,7 +314,8 @@ class MultiProviderAIClient:
                 "content": (
                     "Bạn là trợ lý tổng hợp tài liệu bài giảng. Hãy viết bản tổng kết bằng tiếng Việt "
                     "định dạng Markdown sạch đẹp gồm: Tiêu đề, Ý chính từng phần, Điểm cần ghi nhớ, "
-                    "và 3 câu hỏi ôn tập cho sinh viên."
+                    "và 3 câu hỏi ôn tập cho sinh viên. "
+                    "Khi viết công thức toán, KHÔNG dùng LaTeX hay dấu $; hãy viết bằng ký hiệu Unicode dễ đọc, ví dụ x², x³, √(b² − 4ac), a/b, ±, ≤, ≥, ≠, ≈, ⇒, π, Δ, x₁, x₂."
                 ),
             },
             {"role": "user", "content": f"Hãy tổng kết buổi giảng dựa trên các dấu mốc sau:\n\n{digest}"},

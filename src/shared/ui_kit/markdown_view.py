@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from src.shared.ui_kit.icons import svg_icon
+from src.shared.ui_kit.math_text import latex_to_unicode_markdown
 
 
 class MarkdownResultView(QWidget):
@@ -67,6 +68,9 @@ class MarkdownResultView(QWidget):
 
     def set_markdown(self, md_text: str, meta_info: str = "") -> None:
         self.progress.setVisible(False)
+        # AI hay viết công thức bằng LaTeX ($x^2$, \\frac...) mà QTextBrowser không dựng được:
+        # đổi sang ký hiệu Unicode (x², a/b, √, π...) cho cả phần hiển thị, sao chép và ghim vào phiên.
+        md_text = latex_to_unicode_markdown(md_text)
         self._raw_markdown = md_text
         self.browser.setMarkdown(md_text)
         self.status_label.setText(meta_info or "Đã xong")
