@@ -42,7 +42,7 @@ def main() -> None:
     dock.add_action_button(
         action_id="seed_mock",
         label="Nạp mục mẫu",
-        icon_text="🧪",
+        icon_text="spark",
         tooltip="Thêm nhanh 1 dấu mốc giả lập sự kiện từ F2",
         callback=lambda: bus.session_add_item.emit(
             SessionItem(
