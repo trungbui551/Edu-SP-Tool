@@ -12,9 +12,9 @@ import operator
 import re
 from typing import Optional
 
-from PySide6.QtCore import QPointF, QRect, QRectF, Qt
+from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen, QPixmap
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
 from src.shared.ai_client import AIWorkerThread, MultiProviderAIClient
 
@@ -460,6 +460,48 @@ class FormulaGraphService:
         return AIWorkerThread(self.ai_client.analyze_formula_and_graph, image_b64=image_b64)
 
 
+def _nice_step(span: float, target_lines: int = 6) -> float:
+    """Bước lưới "tròn" (1, 2, 2.5, 5 × 10^k) để vạch rơi đúng các tọa độ dễ đọc."""
+    if span <= 0 or not math.isfinite(span):
+        return 1.0
+    raw = span / max(1, target_lines)
+    mag = 10 ** math.floor(math.log10(raw))
+    for mult in (1.0, 2.0, 2.5, 5.0, 10.0):
+        if raw <= mult * mag:
+            return mult * mag
+    return 10.0 * mag
+
+
+def _grid_values(lo: float, hi: float, step: float) -> list[float]:
+    first = math.ceil(lo / step - 1e-9) * step
+    values: list[float] = []
+    v = first
+    while v <= hi + 1e-9 and len(values) < 60:
+        values.append(0.0 if abs(v) < step * 1e-6 else v)
+        v += step
+    return values
+
+
+class _DragGhost(QLabel):
+    """Ảnh đồ thị mờ đi theo con trỏ khi giảng viên kéo đồ thị ra màn hình."""
+
+    def __init__(self, pixmap: QPixmap) -> None:
+        super().__init__(None)
+        self.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+            | Qt.WindowType.WindowTransparentForInput
+            | Qt.WindowType.WindowDoesNotAcceptFocus
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+        self.setStyleSheet("QLabel { background: transparent; border: 2px dashed #3E4BF5; border-radius: 8px; }")
+        self.setPixmap(pixmap)
+        self.setWindowOpacity(0.78)
+        self.resize(pixmap.deviceIndependentSize().toSize())
+
+
 class MathPlotWidget(QWidget):
     """Khung vẽ đồ thị hàm số y = f(x) sắc nét theo chuẩn Blue & White High-Contrast."""
 
@@ -471,6 +513,13 @@ class MathPlotWidget(QWidget):
         self._last_roots: list[tuple[float, float]] = []
         self._last_extrema: list[tuple[float, float, str]] = []
         self.setMinimumHeight(230)
+        # Kéo đồ thị ra ngoài cửa sổ để dán lên màn hình (ảnh nền trong suốt, giữ lưới tọa độ)
+        self._press_pos: Optional[QPoint] = None
+        self._drag_ghost: Optional[_DragGhost] = None
+        self._drag_pixmap: Optional[QPixmap] = None
+        self._drag_hotspot = QPoint(0, 0)
+        self.setCursor(Qt.CursorShape.OpenHandCursor)
+        self.setToolTip("Kéo đồ thị ra màn hình rồi thả để dán (nền trong suốt, giữ lưới tọa độ)")
 
     def plot(self, expression: str, x_min: float = -5.0, x_max: float = 5.0) -> None:
         self.expression = expression.strip()
@@ -480,21 +529,88 @@ class MathPlotWidget(QWidget):
         self.x_max = float(x_max)
         self.update()
 
-    def render_to_pixmap(self, scale: float = 2.0) -> QPixmap:
-        """Xuất khung đồ thị thành QPixmap sắc nét (HiDPI 2x) để dán lên màn hình giảng dạy."""
+    def can_plot(self, expression: Optional[str] = None) -> bool:
+        """Biểu thức phân tích được và có ít nhất một điểm hữu hạn trong khoảng x hiện tại."""
+        expr = (self.expression if expression is None else expression).strip()
+        if not expr:
+            return False
+        tree = _get_compiled_ast(expr)
+        if tree is None:
+            return False
+        samples = 64
+        for i in range(samples + 1):
+            x = self.x_min + (self.x_max - self.x_min) * (i / samples)
+            try:
+                val = _eval_node(tree.body, x)
+            except Exception:
+                continue
+            if not isinstance(val, complex) and math.isfinite(val) and abs(val) < 1e4:
+                return True
+        return False
+
+    def render_to_pixmap(self, scale: float = 2.0, transparent: bool = False) -> QPixmap:
+        """Xuất khung đồ thị thành QPixmap sắc nét (HiDPI 2x).
+
+        transparent=True: bỏ nền trắng và khung thẻ (ảnh "xóa phông") để dán đè lên slide, vẫn giữ lưới,
+        trục, nhãn tọa độ; các nét có viền sáng mảnh để đọc được trên cả slide nền sáng lẫn nền tối.
+        """
         w = max(self.width(), 460)
         h = max(self.height(), 240)
         scale = max(1.0, float(scale))
         pixmap = QPixmap(int(round(w * scale)), int(round(h * scale)))
         pixmap.setDevicePixelRatio(scale)
-        pixmap.fill(QColor("#FFFFFF"))
+        pixmap.fill(Qt.GlobalColor.transparent if transparent else QColor("#FFFFFF"))
 
         painter = QPainter(pixmap)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
-        self._paint_graph(painter, QRect(0, 0, w, h))
+        self._paint_graph(painter, QRect(0, 0, w, h), transparent=transparent)
         painter.end()
         return pixmap
+
+    # ------------------------------------------------------------ kéo đồ thị ra màn hình
+    # Phát (ảnh nền trong suốt, góc trên-trái toàn cục nơi thả) khi thả chuột bên ngoài cửa sổ đồ thị
+    drag_dropped = Signal(object, object)
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self.can_plot():
+            self._press_pos = event.position().toPoint()
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._press_pos is None:
+            return super().mouseMoveEvent(event)
+        pos = event.position().toPoint()
+        if self._drag_ghost is None:
+            if (pos - self._press_pos).manhattanLength() < QApplication.startDragDistance():
+                return
+            pixmap = self.render_to_pixmap(scale=2.0, transparent=True)
+            size = pixmap.deviceIndependentSize()
+            # Giữ đúng điểm đang cầm trên đồ thị dưới con trỏ (tỉ lệ ảnh xuất có thể lớn hơn widget)
+            fx = self._press_pos.x() / max(1, self.width())
+            fy = self._press_pos.y() / max(1, self.height())
+            self._drag_hotspot = QPoint(int(size.width() * fx), int(size.height() * fy))
+            self._drag_pixmap = pixmap
+            self._drag_ghost = _DragGhost(pixmap)
+            self._drag_ghost.show()
+        self._drag_ghost.move(event.globalPosition().toPoint() - self._drag_hotspot)
+
+    def mouseReleaseEvent(self, event) -> None:
+        ghost, pixmap = self._drag_ghost, self._drag_pixmap
+        self._press_pos = None
+        self._drag_ghost = None
+        self._drag_pixmap = None
+        self.setCursor(Qt.CursorShape.OpenHandCursor)
+        if ghost is None or pixmap is None:
+            return super().mouseReleaseEvent(event)
+        ghost.hide()
+        ghost.deleteLater()
+        global_pos = event.globalPosition().toPoint()
+        # Thả lại bên trong cửa sổ đồ thị = hủy kéo
+        if self.window().frameGeometry().contains(global_pos):
+            return
+        self.drag_dropped.emit(pixmap, global_pos - self._drag_hotspot)
 
     def paintEvent(self, _event) -> None:
         painter = QPainter(self)
@@ -503,11 +619,12 @@ class MathPlotWidget(QWidget):
         self._paint_graph(painter, self.rect())
         painter.end()
 
-    def _paint_graph(self, painter: QPainter, target_rect: QRect) -> None:
+    def _paint_graph(self, painter: QPainter, target_rect: QRect, transparent: bool = False) -> None:
         rect = target_rect.adjusted(1, 1, -1, -1)
-        painter.setBrush(QColor("#FFFFFF"))
-        painter.setPen(QPen(QColor("#C5CEE8"), 1.2))
-        painter.drawRoundedRect(rect, 12, 12)
+        if not transparent:
+            painter.setBrush(QColor("#FFFFFF"))
+            painter.setPen(QPen(QColor("#C5CEE8"), 1.2))
+            painter.drawRoundedRect(rect, 12, 12)
 
         plot_rect = rect.adjusted(42, 20, -18, -30)
         if plot_rect.width() < 40 or plot_rect.height() < 40:
@@ -589,46 +706,70 @@ class MathPlotWidget(QWidget):
             sy = plot_rect.bottom() - (y - y_min) / y_span * plot_rect.height()
             return QPointF(sx, sy)
 
-        # 1. Vẽ lưới tọa độ mảnh
-        painter.setPen(QPen(QColor("#E7ECF8"), 1))
-        for k in range(1, 6):
-            gx = plot_rect.left() + plot_rect.width() * (k / 6)
-            gy = plot_rect.top() + plot_rect.height() * (k / 6)
-            painter.drawLine(QPointF(gx, plot_rect.top()), QPointF(gx, plot_rect.bottom()))
-            painter.drawLine(QPointF(plot_rect.left(), gy), QPointF(plot_rect.right(), gy))
+        # Viền sáng dưới nét khi xuất nền trong suốt: nét vẫn rõ trên slide trắng lẫn slide tối
+        halo = QColor(255, 255, 255, 190)
+
+        def stroke_line(p1: QPointF, p2: QPointF, color: QColor, width: float, with_halo: bool = True) -> None:
+            if transparent and with_halo:
+                painter.setPen(QPen(halo, width + 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                painter.drawLine(p1, p2)
+            painter.setPen(QPen(color, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            painter.drawLine(p1, p2)
+
+        # 1. Lưới tọa độ theo bước số tròn (1, 2, 5...) để đọc tọa độ trực tiếp trên đồ thị
+        x_step = _nice_step(self.x_max - self.x_min, 8)
+        y_step = _nice_step(y_span, 6)
+        x_ticks = _grid_values(self.x_min, self.x_max, x_step)
+        y_ticks = _grid_values(y_min, y_max, y_step)
+        grid_color = QColor(140, 152, 205, 165) if transparent else QColor("#E3E8F6")
+        grid_width = 1.0
+        for gx_val in x_ticks:
+            gx = to_screen(gx_val, 0).x()
+            stroke_line(QPointF(gx, plot_rect.top()), QPointF(gx, plot_rect.bottom()), grid_color, grid_width, False)
+        for gy_val in y_ticks:
+            gy = to_screen(0, gy_val).y()
+            stroke_line(QPointF(plot_rect.left(), gy), QPointF(plot_rect.right(), gy), grid_color, grid_width, False)
 
         # 2. Vẽ trục tọa độ Ox và Oy màu xanh đêm đậm
-        painter.setPen(QPen(QColor("#0B1048"), 1.5))
+        axis_color = QColor("#0B1048")
         if self.x_min <= 0 <= self.x_max:
             x0 = to_screen(0, 0).x()
-            painter.drawLine(QPointF(x0, plot_rect.top()), QPointF(x0, plot_rect.bottom()))
+            stroke_line(QPointF(x0, plot_rect.top()), QPointF(x0, plot_rect.bottom()), axis_color, 1.6)
         if y_min <= 0 <= y_max:
             y0 = to_screen(0, 0).y()
-            painter.drawLine(QPointF(plot_rect.left(), y0), QPointF(plot_rect.right(), y0))
+            stroke_line(QPointF(plot_rect.left(), y0), QPointF(plot_rect.right(), y0), axis_color, 1.6)
 
-        # Nhãn biên tọa độ gọn gàng
-        painter.setFont(QFont("Consolas", 8))
-        painter.setPen(QColor("#55608D"))
-        painter.drawText(
-            QRect(plot_rect.left() - 2, plot_rect.bottom() + 5, 56, 16),
-            Qt.AlignmentFlag.AlignLeft,
-            _fmt_coord(self.x_min),
-        )
-        painter.drawText(
-            QRect(plot_rect.right() - 54, plot_rect.bottom() + 5, 56, 16),
-            Qt.AlignmentFlag.AlignRight,
-            _fmt_coord(self.x_max),
-        )
-        painter.drawText(
-            QRect(2, plot_rect.top() - 4, 36, 16),
-            Qt.AlignmentFlag.AlignRight,
-            _fmt_coord(y_max),
-        )
-        painter.drawText(
-            QRect(2, plot_rect.bottom() - 12, 36, 16),
-            Qt.AlignmentFlag.AlignRight,
-            _fmt_coord(y_min),
-        )
+        # Số trên các vạch lưới: trục x ở lề dưới, trục y ở lề trái
+        tick_font = QFont("Consolas", 8)
+        painter.setFont(tick_font)
+        fm_tick = QFontMetricsF(tick_font)
+
+        def tick_text(rect_f: QRectF, text: str, align: Qt.AlignmentFlag) -> None:
+            if transparent:
+                tw = fm_tick.horizontalAdvance(text) + 6.0
+                if align & Qt.AlignmentFlag.AlignRight:
+                    bg = QRectF(rect_f.right() - tw, rect_f.top() + 1, tw, rect_f.height() - 2)
+                else:
+                    bg = QRectF(rect_f.center().x() - tw / 2, rect_f.top() + 1, tw, rect_f.height() - 2)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QColor(255, 255, 255, 215))
+                painter.drawRoundedRect(bg, 3, 3)
+            painter.setPen(QColor("#3A4478"))
+            painter.drawText(rect_f, align, text)
+
+        last_right = -1e9
+        for gx_val in x_ticks:
+            gx = to_screen(gx_val, 0).x()
+            label = _fmt_coord(gx_val)
+            w_lbl = fm_tick.horizontalAdvance(label) + 8.0
+            if gx - w_lbl / 2 <= last_right:
+                continue
+            tick_text(QRectF(gx - 30, plot_rect.bottom() + 5, 60, 15), label, Qt.AlignmentFlag.AlignHCenter)
+            last_right = gx + w_lbl / 2
+        for gy_val in y_ticks:
+            gy = to_screen(0, gy_val).y()
+            tick_text(QRectF(plot_rect.left() - 41, gy - 8, 37, 16), _fmt_coord(gy_val),
+                      Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
         # 3. Vẽ đường cong hàm số y = f(x) trong vùng clip plot_rect (ngắt nét tại tiệm cận đứng)
         painter.save()
@@ -658,6 +799,10 @@ class MathPlotWidget(QWidget):
                 path.lineTo(p)
             prev_y = y
 
+        if transparent:
+            painter.setPen(QPen(halo, 5.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawPath(path)
         painter.setPen(
             QPen(
                 QColor("#3E4BF5"),
@@ -749,13 +894,114 @@ class MathPlotWidget(QWidget):
             painter.setPen(QColor(text_color))
             painter.drawText(chosen, Qt.AlignmentFlag.AlignCenter, text)
 
-        # Vẽ nhãn trước rồi vẽ chấm điểm sau để chấm điểm luôn nổi rõ trên cùng
+        # 5. Chiếu các điểm quan trọng xuống hai trục bằng nét đứt và ghi giá trị ngay trên trục số
+        #    (nghiệm, cực trị, giao điểm với trục tung) để người học đọc tọa độ trực tiếp.
+        axis_y = to_screen(0, 0).y() if y_min <= 0 <= y_max else plot_rect.bottom()
+        axis_x = to_screen(0, 0).x() if self.x_min <= 0 <= self.x_max else plot_rect.left()
+
+        y_intercept_pt: Optional[QPointF] = None
+        y_intercept_val: Optional[float] = None
+        if self.x_min <= 0 <= self.x_max:
+            try:
+                v0 = _eval_node(tree.body, 0.0)
+                if not isinstance(v0, complex) and math.isfinite(v0) and y_min <= v0 <= y_max:
+                    y_intercept_val = float(v0)
+                    y_intercept_pt = to_screen(0.0, y_intercept_val)
+            except Exception:
+                y_intercept_pt = None
+        if (
+            y_intercept_pt is not None
+            and y_intercept_val is not None
+            and abs(y_intercept_val) < 1e-9
+            and any(abs(rx) < 1e-6 for _, rx in root_screen_pts)
+        ):
+            y_intercept_pt = None  # trùng gốc tọa độ với một nghiệm: đã có nhãn
+        if y_intercept_pt is not None and any(abs(ex) < 1e-6 for _, ex, _, _ in extrema_screen_pts):
+            y_intercept_pt = None  # trùng với điểm cực trị nằm trên trục tung
+        if y_intercept_pt is not None:
+            placed_rects.append(QRectF(y_intercept_pt.x() - 7.5, y_intercept_pt.y() - 7.5, 15.0, 15.0))
+
+        axis_font = QFont("Consolas", 8, QFont.Weight.Bold)
+        fm_axis = QFontMetricsF(axis_font)
+        # Nền trong suốt: nét đứt sáng hơn một chút để thấy được trên cả slide sáng lẫn tối
+        dash_pen = QPen(QColor("#8C98D8") if transparent else QColor("#6F7BC4"), 1.4 if transparent else 1.2)
+        dash_pen.setStyle(Qt.PenStyle.CustomDashLine)
+        dash_pen.setDashPattern([4.0, 3.0])
+
+        def dashed(p1: QPointF, p2: QPointF) -> None:
+            painter.setPen(dash_pen)
+            painter.drawLine(p1, p2)
+
+        axis_labels: list[tuple[QRectF, str, str]] = []
+        used_x: list[float] = []
+        used_y: list[float] = []
+
+        def free(r: QRectF) -> bool:
+            return not any(r.intersects(o.adjusted(-2, -2, 2, 2)) for o, _t, _c in axis_labels)
+
+        def axis_value_x(px: float, sx: float, point_below: bool, color: str) -> None:
+            """Giá trị hoành độ ghi trên trục Ox, phía đối diện với điểm để không đè lên nét đứt."""
+            if any(abs(px - u) < 1e-6 for u in used_x):
+                return
+            text = _fmt_coord(px)
+            tw, th = fm_axis.horizontalAdvance(text) + 10.0, 16.0
+            above, below = axis_y - th - 4, axis_y + 4
+            cands = []
+            for top in ((above, below) if point_below else (below, above)):
+                top = max(plot_rect.top() + 1.0, min(top, plot_rect.bottom() + 12.0))
+                for dx in (0.0, tw * 0.6, -tw * 0.6):
+                    cands.append(QRectF(sx - tw / 2 + dx, top, tw, th))
+            r = next((c for c in cands if free(c)), cands[0])
+            used_x.append(px)
+            axis_labels.append((r, text, color))
+
+        def axis_value_y(py: float, sy: float, point_left: bool, color: str) -> None:
+            """Giá trị tung độ ghi trên trục Oy, phía đối diện với điểm."""
+            if any(abs(py - u) < 1e-6 for u in used_y):
+                return
+            text = _fmt_coord(py)
+            tw, th = fm_axis.horizontalAdvance(text) + 10.0, 16.0
+            right_side, left_side = axis_x + 4, axis_x - tw - 4
+            cands = []
+            for left in ((right_side, left_side) if point_left else (left_side, right_side)):
+                left = max(plot_rect.left() - 40.0, min(left, plot_rect.right() - tw - 1.0))
+                for dy in (0.0, -th * 0.7, th * 0.7):
+                    cands.append(QRectF(left, sy - th / 2 + dy, tw, th))
+            r = next((c for c in cands if free(c)), cands[0])
+            used_y.append(py)
+            axis_labels.append((r, text, color))
+
+        painter.save()
+        painter.setClipRect(QRectF(rect))
+        for ep, ex, ey, _kind in extrema_screen_pts:
+            if abs(ey) > 1e-9:
+                dashed(ep, QPointF(ep.x(), axis_y))
+            if abs(ex) > 1e-9:
+                dashed(ep, QPointF(axis_x, ep.y()))
+            axis_value_x(ex, ep.x(), ey < 0, "#1A247A")
+            axis_value_y(ey, ep.y(), ex < 0, "#1A247A")
         for rp, rx in root_screen_pts:
-            draw_point_label(rp, f"({_fmt_coord(rx)}, 0)", "#B91C3C", "#F0A8B4", prefer="top_right")
+            axis_value_x(rx, rp.x(), True, "#B91C3C")
+        if y_intercept_pt is not None and y_intercept_val is not None:
+            axis_value_y(y_intercept_val, y_intercept_pt.y(), False, "#147A58")
+        painter.restore()
+
+        # Nhãn giá trị trên trục được đặt trước để nhãn của điểm tự né, không chồng lên nhau
+        for r, _t, _c in axis_labels:
+            placed_rects.append(r.adjusted(-2, -2, 2, 2))
+        painter.setFont(axis_font)
+        for r, text, color in axis_labels:
+            painter.setBrush(QColor(255, 255, 255, 240))
+            painter.setPen(QPen(QColor(color), 1.1))
+            painter.drawRoundedRect(r, 4, 4)
+            painter.setPen(QColor(color))
+            painter.drawText(r, Qt.AlignmentFlag.AlignCenter, text)
+
+        # Vẽ nhãn trước rồi vẽ chấm điểm sau để chấm điểm luôn nổi rõ trên cùng
 
         for ep, ex, ey, kind in extrema_screen_pts:
             pref = "above" if kind == "CĐ" else "below"
-            draw_point_label(ep, f"{kind}({_fmt_coord(ex)}, {_fmt_coord(ey)})", "#0B1048", "#AEBBE6", prefer=pref)
+            draw_point_label(ep, kind, "#0B1048", "#AEBBE6", prefer=pref)
 
         # Vẽ chấm nghiệm trên trục hoành (đỏ sáng)
         for rp, _ in root_screen_pts:
@@ -768,6 +1014,12 @@ class MathPlotWidget(QWidget):
             painter.setBrush(QColor("#0B1048"))
             painter.setPen(QPen(QColor("#FFFFFF"), 1.6))
             painter.drawEllipse(ep, 4.4, 4.4)
+
+        # Chấm giao điểm với trục tung (xanh lá viền trắng)
+        if y_intercept_pt is not None:
+            painter.setBrush(QColor("#147A58"))
+            painter.setPen(QPen(QColor("#FFFFFF"), 1.6))
+            painter.drawEllipse(y_intercept_pt, 4.0, 4.0)
 
         # Vẽ huy hiệu biểu thức sau cùng để luôn sắc nét trên cùng
         painter.setFont(badge_font)

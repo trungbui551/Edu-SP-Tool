@@ -31,6 +31,7 @@ class AIAssistantPlugin(BaseFeaturePlugin):
 
         self.snip_overlay.region_captured.connect(self._on_region_captured)
         self.qa_window.resnip_requested.connect(self.start_vision_qa)
+        self.qa_window.graph_requested.connect(self._open_graph_from_qa)
         self.graph_window.resnip_requested.connect(self.start_formula_graph)
         self.ocr_window.resnip_requested.connect(self.start_ocr)
 
@@ -73,6 +74,11 @@ class AIAssistantPlugin(BaseFeaturePlugin):
         self._hide_all_popups()
         if self.snip_overlay is not None:
             self.snip_overlay.start_snip()
+
+    def _open_graph_from_qa(self, capture: CaptureResult) -> None:
+        """Dùng lại vùng đã khoanh ở Hỏi AI để đọc công thức và vẽ đồ thị, không cần khoanh lại."""
+        if self.graph_window is not None:
+            self.graph_window.load_capture(capture)
 
     def start_ocr(self) -> None:
         self._pending_mode = "ocr"

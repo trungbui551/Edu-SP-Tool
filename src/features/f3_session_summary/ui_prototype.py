@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Optional
 from uuid import uuid4
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -57,6 +57,16 @@ class SessionSummaryWindow(FloatingCardWindow):
         self._active_worker: Optional[AIWorkerThread] = None
         self._build_ui()
         self._refresh_list()
+        if self.store.load_error:
+            if self.store.recovered_backup is not None:
+                message = (
+                    "Dữ liệu phiên giảng trước bị hỏng nên đã mở phiên mới. "
+                    f"Bản cũ được giữ tại {self.store.recovered_backup.name}."
+                )
+            else:
+                message = "Dữ liệu phiên giảng trước bị hỏng nên đã mở phiên mới."
+            # Đợi App Shell hiện xong thông báo khởi động rồi mới báo, tránh bị ghi đè
+            QTimer.singleShot(0, lambda msg=message: self.context.event_bus.toast_requested.emit("warning", msg))
 
     def _build_ui(self) -> None:
         top_row = QHBoxLayout()
@@ -252,7 +262,7 @@ class SessionSummaryWindow(FloatingCardWindow):
 
     def _on_summary_done(self, response: AIResponse) -> None:
         if response.ok:
-            meta = f"{response.provider_used} ({response.elapsed_seconds}s)"
+            meta = f"Tạo trong {response.elapsed_seconds} giây"
             self.summary_view.set_markdown(response.text, meta_info=meta)
         else:
             self.summary_view.set_error(response.error or "Không rõ nguyên nhân")
@@ -320,9 +330,9 @@ class SettingsWindow(FloatingCardWindow):
         row = QHBoxLayout()
         row.addWidget(QLabel("Nguồn AI ưu tiên"))
         self.provider_combo = QComboBox()
-        self.provider_combo.addItem("Groq Vision (miễn phí, phản hồi nhanh)", "groq")
-        self.provider_combo.addItem("GitHub Models (miễn phí, ổn định)", "github_models")
-        self.provider_combo.addItem("OpenRouter Free (dự phòng)", "openrouter")
+        self.provider_combo.addItem("Groq", "groq")
+        self.provider_combo.addItem("GitHub Models", "github_models")
+        self.provider_combo.addItem("OpenRouter", "openrouter")
         row.addWidget(self.provider_combo, stretch=1)
         settings_layout.addLayout(row)
 

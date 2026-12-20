@@ -40,6 +40,9 @@ class FloatingDockBar(QWidget):
             | Qt.WindowType.Tool
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        # Qt chỉ hiện tooltip cho cửa sổ đang được chọn. Thanh nổi hầu như không bao giờ được chọn
+        # (người dùng đang ở slide/lớp phủ), nên phải bật cờ này thì rê chuột mới thấy chú thích.
+        self.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
 
         self._drag_offset: Optional[QPoint] = None
         self._collapsed = False
@@ -69,16 +72,22 @@ class FloatingDockBar(QWidget):
         logo_lbl.setPixmap(brand_logo_pixmap(logo_size))
         logo_lbl.setFixedSize(badge_size, badge_size)
         logo_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # Luôn kèm bộ chọn #objectName: stylesheet không có bộ chọn sẽ lan sang widget con VÀ tooltip
+        # của chúng (tooltip kế thừa stylesheet của widget), làm tooltip mất nền hoặc sai màu.
+        logo_lbl.setObjectName("DockLogo")
         logo_lbl.setStyleSheet(
-            f"background-color: #FFFFFF; border: 1px solid #C5CEE8; border-radius: {badge_size // 2}px; padding: 2px;"
+            f"QLabel#DockLogo {{ background-color: #FFFFFF; border: 1px solid #C5CEE8; "
+            f"border-radius: {badge_size // 2}px; padding: 2px; }}"
         )
         logo_lbl.setCursor(Qt.CursorShape.OpenHandCursor)
         logo_lbl.setToolTip(f"{title} (kéo để di chuyển)")
         self.bar_layout.addWidget(logo_lbl, alignment=Qt.AlignmentFlag.AlignCenter)
 
         self.grip_label = QLabel(title.upper())
+        self.grip_label.setObjectName("DockGrip")
         self.grip_label.setStyleSheet(
-            "font-weight: 700; color: #FFFFFF; padding: 0 6px 0 2px; font-size: 11px; letter-spacing: 1px; background: transparent;"
+            "QLabel#DockGrip { font-weight: 700; color: #FFFFFF; padding: 0 6px 0 2px; font-size: 11px; "
+            "letter-spacing: 1px; background: transparent; }"
         )
         self.grip_label.setCursor(Qt.CursorShape.OpenHandCursor)
         if not self._is_vertical:
@@ -88,7 +97,9 @@ class FloatingDockBar(QWidget):
 
         # Khu vực nút chức năng
         self.tools_container = QWidget(self.container)
-        self.tools_container.setStyleSheet("background: transparent;")
+        # Chỉ làm trong suốt chính khung chứa, không lan sang tooltip của các nút bên trong
+        self.tools_container.setObjectName("DockToolsContainer")
+        self.tools_container.setStyleSheet("QWidget#DockToolsContainer { background: transparent; }")
         if self._is_vertical:
             self.tools_layout: QBoxLayout = QVBoxLayout(self.tools_container)
             self.tools_layout.setContentsMargins(0, 2, 0, 2)
