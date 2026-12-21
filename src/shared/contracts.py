@@ -15,6 +15,7 @@ from typing import Any, Optional
 import uuid
 
 from PySide6.QtCore import QObject, QRect, Signal
+from src.shared.paths import data_root
 
 
 @dataclass
@@ -85,7 +86,7 @@ class AppContext:
     ) -> None:
         self.event_bus = event_bus
         self.ai_client = ai_client
-        self.project_root = project_root or Path(__file__).resolve().parents[2]
+        self.project_root = project_root or data_root()
         self.session_dir = self.project_root / ".edusp_session"
         legacy_dir = self.project_root / ".annota_session"  # tên thư mục phiên trước khi đổi tên ứng dụng
         if legacy_dir.is_dir() and not self.session_dir.exists():
