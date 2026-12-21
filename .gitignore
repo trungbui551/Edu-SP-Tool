@@ -24,3 +24,6 @@ Thumbs.db
 .vscode/
 .idea/
 ~$*.docx
+
+# Tai lieu noi bo cua nhom (luu ngoai kho ma tai D:\Edu-SP\Edu-SP-Docs)
+docs/
