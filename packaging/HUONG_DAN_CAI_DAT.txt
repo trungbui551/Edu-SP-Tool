@@ -1,0 +1,37 @@
+EDU-SP-TOOL - HUONG DAN CAI DAT VA SU DUNG
+==========================================
+
+Yeu cau: Windows 10 hoac Windows 11 (64-bit). Khong can cai Python.
+
+CAI DAT
+1. Giai nen file Edu-SP-Tool-...-Windows.zip vao mot thu muc bat ky,
+   vi du: D:\Edu-SP-Tool  (chuot phai > Extract All...).
+2. Mo thu muc vua giai nen, nhap dup Edu-SP-Tool.exe.
+3. Lan dau mo, Windows co the hien "Windows protected your PC" vi ung dung
+   chua co chu ky so. Bam "More info" > "Run anyway".
+4. Muon mo nhanh lan sau: chuot phai Edu-SP-Tool.exe > Send to > Desktop.
+
+LUU Y: Giu nguyen ca thu muc. Khong chep rieng file .exe ra ngoai,
+vi ung dung can cac file di kem trong thu muc _internal.
+
+DUNG AI THAT (khong bat buoc)
+Mac dinh ung dung chay o che do Demo ngoai tuyen (cau tra loi mau).
+De dung AI that, moi nguoi tu tao khoa API mien phi cua minh:
+1. Vao https://console.groq.com/keys > dang nhap > Create API Key.
+2. Trong ung dung bam nut Cai dat tren thanh dock.
+3. Dan khoa vao o "Groq API Key", bam "Kiem tra ket noi".
+4. Bo tich "Dung che do Demo ngoai tuyen", bam "Luu cai dat".
+Khoa duoc luu rieng tren may cua ban tai:
+%LOCALAPPDATA%\Edu-SP-Tool\config\user_settings.json
+Khong gui khoa nay cho nguoi khac.
+
+PHIM TAT
+Ctrl+Shift+D  Ve chu thich (Chuot phai hoac Esc de tra chuot)
+Ctrl+Shift+A  Hoi AI
+Ctrl+Shift+G  Cong thuc va Do thi
+Ctrl+Shift+O  Nhan dien chu
+Ctrl+Shift+S  Tong ket phien giang
+
+GO CAI DAT
+Xoa thu muc ung dung. Neu muon xoa ca cai dat va phien giang da luu,
+xoa them thu muc %LOCALAPPDATA%\Edu-SP-Tool.

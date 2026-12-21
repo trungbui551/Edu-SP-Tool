@@ -15,6 +15,7 @@ import time
 from typing import Any, Callable, Optional
 
 from PySide6.QtCore import QThread, Signal
+from src.shared.paths import data_root, resource_root
 
 
 @dataclass
@@ -62,8 +63,11 @@ class MultiProviderAIClient:
     """Client thống nhất gọi các API Vision miễn phí theo chuẩn OpenAI SDK."""
 
     def __init__(self, project_root: Optional[Path] = None) -> None:
-        self.project_root = project_root or Path(__file__).resolve().parents[2]
-        self.default_config_path = self.project_root / "config" / "providers.json"
+        self.project_root = project_root or data_root()
+        # providers.json là cấu hình mặc định đi kèm app (chỉ đọc); user_settings.json là của người dùng
+        bundled_config = resource_root() / "config" / "providers.json"
+        local_config = self.project_root / "config" / "providers.json"
+        self.default_config_path = local_config if local_config.exists() else bundled_config
         self.user_settings_path = self.project_root / "config" / "user_settings.json"
         self.config: dict[str, Any] = {}
         self.reload_config()

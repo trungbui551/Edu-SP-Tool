@@ -336,6 +336,25 @@ class SettingsWindow(FloatingCardWindow):
         row.addWidget(self.provider_combo, stretch=1)
         settings_layout.addLayout(row)
 
+        # Link lấy khóa API đặt ngay dưới mỗi ô để người dùng không phải tự đi tìm
+        key_links = {
+            "groq": (
+                "https://console.groq.com/keys",
+                "Lấy khóa miễn phí tại console.groq.com/keys",
+                "Đăng nhập, bấm Create API Key rồi dán khóa vào ô trên.",
+            ),
+            "github_models": (
+                "https://github.com/settings/personal-access-tokens/new",
+                "Tạo token tại github.com/settings/personal-access-tokens",
+                "Ở mục Permissions, cấp quyền Models: Read-only.",
+            ),
+            "openrouter": (
+                "https://openrouter.ai/settings/keys",
+                "Lấy khóa miễn phí tại openrouter.ai/settings/keys",
+                "Đăng nhập, bấm Create Key rồi dán khóa vào ô trên.",
+            ),
+        }
+
         for key, title in (
             ("groq", "Groq API Key"),
             ("github_models", "GitHub Token (PAT)"),
@@ -360,6 +379,21 @@ class SettingsWindow(FloatingCardWindow):
             key_row.addWidget(key_edit, stretch=1)
             key_row.addWidget(reveal_btn)
             settings_layout.addLayout(key_row)
+
+            url, link_text, how_to = key_links[key]
+            link_lbl = QLabel(
+                f'<a href="{url}" style="color:#3E4BF5; text-decoration:none; font-weight:600;">'
+                f"{link_text}</a>"
+                f'<span style="color:#5D6794;"> — {how_to}</span>'
+            )
+            link_lbl.setObjectName("KeyLinkLabel")
+            link_lbl.setTextFormat(Qt.TextFormat.RichText)
+            link_lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+            link_lbl.setOpenExternalLinks(True)
+            link_lbl.setWordWrap(True)
+            link_lbl.setToolTip(f"Mở {url} trong trình duyệt")
+            link_lbl.setStyleSheet("QLabel#KeyLinkLabel { font-size: 12px; padding: 0 2px 2px 4px; }")
+            settings_layout.addWidget(link_lbl)
 
             model_edit = QLineEdit()
             model_edit.setPlaceholderText("Tên model")
